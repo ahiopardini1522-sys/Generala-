@@ -123,7 +123,8 @@ h1,h2,h3{text-wrap:balance;font-weight:400}
 .turnbar b{font-weight:700}
 #turnText{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .turnbar .rt{margin-left:auto;white-space:nowrap;font-size:15px;font-weight:500;color:rgba(243,235,214,.7)}
-.tray{position:relative;margin:0 10px 8px;padding:14px 12px 22px;border-radius:18px;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.18));box-shadow:inset 0 3px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
+.tray{position:relative;margin:4px 15px 12px;padding:14px 12px 22px;border-radius:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(130% 110% at 50% 0%,var(--mesa-luz) 0%,var(--mesa) 70%,var(--mesa-som) 100%);box-shadow:0 0 0 5px #2b1d13,0 0 0 6px rgba(255,236,200,.14),0 0 0 9px #1a110b,0 12px 26px rgba(0,0,0,.5),inset 0 5px 14px rgba(0,0,0,.55),inset 0 -2px 8px rgba(255,255,255,.05)}
+.tray::before{content:"";position:absolute;left:8%;right:8%;bottom:9px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),transparent);pointer-events:none}
 .dice{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,2.4vw,12px)}
 
 /* dados */
@@ -166,10 +167,10 @@ h1,h2,h3{text-wrap:balance;font-weight:400}
 /* planilla: anotador oscuro, como pizarra con tiza */
 .sheetwrap{flex:1;min-height:0;overflow:auto;margin:6px 10px 10px;border-radius:12px;background:var(--hoja);color:var(--papel);box-shadow:0 0 0 1px rgba(243,235,214,.12),0 8px 22px rgba(0,0,0,.4);overscroll-behavior:contain}
 /* los tamaños se ajustan a la cantidad de jugadores: con pocos, todo se lee más grande */
-.sheet{--ink:25px;--ghost:23px;--nm:16px;--tot:25px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;height:100%;font-variant-numeric:tabular-nums}
-.sheet[data-np="1"],.sheet[data-np="2"]{--ink:31px;--ghost:28px;--nm:20px;--tot:31px}
-.sheet[data-np="3"]{--ink:28px;--ghost:25px;--nm:18px;--tot:28px}
-.sheet th,.sheet td{height:38px;padding:0;text-align:center;position:relative;border-bottom:1px solid var(--linea);border-right:1px solid rgba(243,235,214,.07);font-weight:600}
+.sheet{--ink:28px;--ghost:25px;--nm:18px;--tot:28px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;height:100%;font-variant-numeric:tabular-nums}
+.sheet[data-np="1"],.sheet[data-np="2"]{--ink:34px;--ghost:30px;--nm:22px;--tot:34px}
+.sheet[data-np="3"]{--ink:31px;--ghost:28px;--nm:20px;--tot:31px}
+.sheet th,.sheet td{height:36px;padding:0;text-align:center;position:relative;border-bottom:1px solid var(--linea);border-right:1px solid rgba(243,235,214,.07);font-weight:600}
 .sheet thead th{position:sticky;top:0;z-index:3;height:48px;background:var(--hoja-2);border-top:4px solid var(--pc,#999);border-bottom:2px solid rgba(243,235,214,.22);line-height:1.05}
 .sheet th.lab{position:sticky;left:0;z-index:2;text-align:left;padding:0 3px 0 9px;background:var(--hoja-2);border-right:2px solid rgba(255,122,107,.5)}
 .sheet thead th.lab{z-index:5;border-top-color:transparent}
@@ -382,6 +383,12 @@ h1,h2,h3{text-wrap:balance;font-weight:400}
 .rtray .rmsgs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;padding:5px 2px 2px}
 .rtray .rmsgs button{width:auto;height:38px;padding:0 11px;font-size:15px;font-weight:700;color:var(--papel);background:rgba(243,235,214,.12)}
 .rb .re.txt{font-size:19px;font-weight:800;line-height:1.15;padding:9px 15px;border-radius:16px;background:var(--papel);color:var(--carbon);filter:none;box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
+/* conviene anotar */
+.sheet td.open.best .cellbtn::before{background:rgba(242,182,50,.22);border:2px solid var(--resaltador);box-shadow:0 0 0 3px rgba(242,182,50,.25)}
+.sheet td.open.best .ghost{color:#ffe08a;font-weight:800}
+.sheet td.open.best .star{position:absolute;top:2px;right:6px;z-index:1;font-style:normal;font-size:14px;line-height:1;color:var(--resaltador)}
+.sheet td.open.best.pick .cellbtn::before{background:transparent;border-color:transparent;box-shadow:none}
+.hint .hstar{color:var(--resaltador)}
 /* torneo, ranking, tutorial y compartir */
 .tourbox{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(242,182,50,.12);border:1px solid rgba(242,182,50,.35);text-align:left}
 .tourbox .tk{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--resaltador);margin-bottom:6px}
@@ -719,7 +726,8 @@ function cutsOf(g,p){
   return (d&&d.n===(g.n||0)&&d.cut)?d.cut:{};
 }
 // la compu tacha sola sus valores repetidos: no hace falta que nadie los toque
-const isCut=(g,p,k)=>!!cutsOf(g,p)[k]||(botIs(g,p)&&repeatedIn(g,k).has(p));
+// los repetidos se tachan solos: no hace falta tocar nada
+const isCut=(g,p,k)=>repeatedIn(g,k).has(p);
 // puntos de números (1 al 6) y de juegos, sin contar los valores tachados por repetidos
 function partsOf(g,p){
   const sh=sheetOf(g,p);let nums=0,jue=0;
@@ -747,11 +755,13 @@ function standing(g){
   return {lead,pts,best,gap:second<0?null:best-second,diff:true};
 }
 function canCut(g,p){
+  return false;
   if(!g||g.status==='lobby'||g.endReason==='servida')return false;
   if(ui.mode==='local')return !botIs(g,p);
   return !ui.spectator&&p===me.pid;
 }
 function pendingReps(g){
+  return 0;
   let n=0;
   CATS.forEach(c=>{repeatedIn(g,c.k).forEach(p=>{
     if(isCut(g,p,c.k))return;
@@ -925,7 +935,7 @@ const RULES_HTML=`
 <h3>Servida</h3>
 <p>Si Escalera, Full o Póker salen en la <b>primera tirada</b> valen 5 más: 25, 35 y 45. Una generala servida gana la partida al instante, o vale 60 si se eligió esa variante.</p>
 <h3>Valores repetidos</h3>
-<p>Cuando todos anotaron una casilla, los que tienen <b>el mismo valor</b> se tachan y no suman: dos escaleras comunes, dos generalas comunes o dos 12 en el 4. Una servida y una común valen distinto, así que no se tachan. Los repetidos se marcan con un borde naranja y cada uno toca el suyo para tacharlo. Si te equivocás, tocalo de nuevo.</p>`;
+<p>Cuando todos anotaron una casilla, los que tienen <b>el mismo valor</b> se tachan y no suman: dos escaleras comunes, dos generalas comunes o dos 12 en el 4. Una servida y una común valen distinto, así que no se tachan. Se tachan solos apenas el último anota esa casilla.</p>`;
 
 const INSTALL_HTML=`
 <h3>En Android (Chrome)</h3>
@@ -1261,6 +1271,8 @@ function updateGame(){
   $('#rollText').textContent=g.status==='playing'?((g.roll||0)>0?`Tirada ${g.roll} de 3`:'Sin tirar'):'';
   updateDice();
   $('#hint').innerHTML=hintHTML();
+  const bk=(G.roll||0)+':'+(G.seq||0);
+  if(canAct()&&G.roll>0&&ui.bestSeen!==bk){ui.bestSeen=bk;setTimeout(()=>{const b=$('#sheet td.best'),w=$('.sheetwrap');if(b&&w){const r=b.getBoundingClientRect(),q=w.getBoundingClientRect();if(r.top<q.top+48||r.bottom>q.bottom-58)w.scrollTop+=r.top-q.top-(q.height-r.height)/2}},60)}
   setTimeout(tutGlow,0);
   syncReactBtn();
   // planilla
@@ -1381,6 +1393,11 @@ function updateDice(){
     if(!el._rolling)setFace(el,v);
   });
 }
+// Lo que más conviene anotar con estos dados (la misma cuenta que hace la compu en nivel Normal).
+function bestPick(g){
+  if(!g||g.status!=='playing'||!(g.roll>0)||!g.dice||g.dice.length!==5)return null;
+  try{const d=botPlan(g.dice,3,sheetOf(g,activeOf(g)),g.opts||{},'normal');return d&&d.k&&CAT[d.k]?d.k:null}catch(e){return null}
+}
 function hintHTML(){
   const g=G,roll=g.roll||0;
   const ts=tutStep();
@@ -1396,12 +1413,15 @@ function hintHTML(){
   const c=combo?`<b>${esc(combo)}.</b> `:'';
   if(roll===0)return 'Tirá los cinco dados.';
   if(ui.selected)return c+'Tocá la casilla de nuevo para soltarla.';
-  if(roll<3)return c+'Tocá dados para guardarlos o elegí dónde anotar.';
-  return c+'No quedan tiradas. Elegí dónde anotar o tachar.';
+  const bk=bestPick(g),bv=bk?potentials(g.dice||[],roll,sheetOf(g,activePid()),g.opts||{})[bk]:0;
+  const tip=bk?(bv>0?` Conviene <span class="hstar">★</span> <b>${esc(CAT[bk].n)}</b> (${bv}).`:` Si anotás ya, conviene tachar <span class="hstar">★</span> <b>${esc(CAT[bk].n)}</b>.`):'';
+  if(roll<3)return c+'Guardá dados y tirá, o anotá.'+tip;
+  return c+'No quedan tiradas.'+(tip||' Elegí dónde anotar o tachar.');
 }
 function sheetHTML(){
   const g=G,act=activePid(),mine=canAct();
   const pot=mine?potentials(g.dice||[],g.roll||0,sheetOf(g,act),g.opts||{}):{};
+  const best=mine?bestPick(g):null;
   const reps={};CATS.forEach(c=>{reps[c.k]=repeatedIn(g,c.k)});
   const parts={};g.order.forEach(p=>{parts[p]=partsOf(g,p)});
   const st=standing(g);
@@ -1436,7 +1456,8 @@ function sheetHTML(){
       }else if(isAct&&mine&&pot[c.k]!==undefined){
         const pv=pot[c.k],sel=ui.selected===c.k;
         const label=(pv>0?'Anotar '+pv:'Tachar')+' en '+c.n;
-        h+=`<td class="${cls}open${pv>0?' pv':''}${sel?' pick':''}"><button class="cellbtn" data-act="pick" data-k="${c.k}" aria-pressed="${sel}" aria-label="${esc(label)}"><span class="ghost${pv>0?' pos':' zero'}">${pv}</span></button></td>`;
+        const bs=best===c.k;
+        h+=`<td class="${cls}open${pv>0?' pv':''}${sel?' pick':''}${bs?' best':''}"><button class="cellbtn" data-act="pick" data-k="${c.k}" aria-pressed="${sel}" aria-label="${esc(label+(bs?'. Es lo que más conviene':''))}"><span class="ghost${pv>0?' pos':' zero'}">${pv}</span>${bs?'<i class="star" aria-hidden="true">★</i>':''}</button></td>`;
       }else h+=`<td class="${cls.trim()}"></td>`;
     });
     h+='</tr>';
@@ -1584,8 +1605,9 @@ function afterGameChange(prev){
     if(c){Sound.score(e.v);scored=true}
     let msg=((ui.mode==='online'&&e.pid!==me.pid)||(ui.mode==='local'&&botIs(g,e.pid)))?evtText(g):'';
     if(reps.size>0&&c){
-      if(ui.mode==='local'){if([...reps].some(p=>!botIs(g,p)))msg=(msg?msg+'. ':'')+'Repetido en '+c.n+': tocá tu valor para tacharlo.'}
-      else if(reps.has(me.pid))msg=(msg?msg+'. ':'')+'Tu valor de '+c.n+' está repetido: tocalo para tacharlo.';
+      const ns=[...reps].map(p=>ui.mode==='online'&&p===me.pid?'vos':nameOf(p));
+      msg=(msg?msg+'. ':'')+`Repetido en ${c.n}: se tachó solo para ${ns.length>1?ns.slice(0,-1).join(', ')+' y '+ns[ns.length-1]:ns[0]}`;
+      setTimeout(()=>Sound.score(0),700);
     }
     if(msg)toast(msg,4200);
   }
@@ -3192,7 +3214,7 @@ if(hot&&typeof hot.ready==='function')hot.ready(start);
 else start((hot&&hot.data)||{});
 
 // ganchos para pruebas
-window.__G={drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
+window.__G={bestPick,drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
   state:()=>({G,me:{pid:me.pid,name:me.name},screen:ui.screen,mode:ui.mode,selected:ui.selected,spectator:ui.spectator,net:{status:Net.status,code:Net.code,canWrite:Net.canWrite,players:Net.players,cuts:Net.cuts,reacts:Net.reacts},
     friends:{fid:Fr.fid,list:Fr.friends.map(f=>({id:f.id,name:f.name})),hellos:Fr.hellos.slice(),invited:Object.assign({},Fr.invited),
       notices:Fr.notices.map(n=>({kind:n.kind,from:n.from,name:n.name,room:n.room||null})),inbox:Object.keys(Net.inbox)}})};
