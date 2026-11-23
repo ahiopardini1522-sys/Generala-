@@ -2163,7 +2163,7 @@ async function shareResult(){
     }
   }catch(e){}
   const url=c.toDataURL('image/png');
-  openModal('Resultado',`<img class="shareimg" id="shareImg" src="${url}" alt="${esc(text)}"><p class="fsub" style="margin-top:10px">Mantené apretada la imagen para guardarla o mandarla.</p><a class="btn primary" style="width:100%;margin-top:6px;text-decoration:none;display:grid;place-items:center" href="${url}" download="generala.png">Descargar imagen</a>`);
+  openModal('Resultado',`<img class="shareimg" id="shareImg" src="${url}" alt="${esc(text)}"><p class="fsub" style="margin-top:10px">Mantené apretada la imagen para guardarla o mandarla.</p>${window.__gnrl?`<a class="btn primary" style="width:100%;margin-top:6px;text-decoration:none;display:grid;place-items:center" href="${url}" download="generala.png">Descargar imagen</a>`:''}`);
 }
 // Tutorial: una partida contra la compu (fácil) con consejos paso a paso. Los primeros dados están preparados.
 function startTutorial(){
