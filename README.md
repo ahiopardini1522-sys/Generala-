@@ -10,6 +10,8 @@ La Generala para jugar con amigos, online o pasándose un solo celular.
 - Reacciones rápidas en las salas online: aplauso, risa, sorpresa, bronca, mate y un ⏰ para apurar a quien tiene el turno.
 - Los dados ruedan en 3D (si el celular pide reducir el movimiento, se muestran sin animación).
 - Anotador pensado para leerlo de un vistazo: números grandes (más grandes cuantos menos jugadores), cada uno anota con su color, en tu turno los puntos posibles se ven marcados y los ceros quedan discretos, corona y diferencia de puntos para el que va ganando, subtotales de números y de juegos, y el total que va sumando.
+- Avatares: elegí un emoji junto a tu nombre; aparece en la sala, en el anotador y en el resultado.
+- Festejo de generala: animación, papelitos y fanfarria cuando alguien anota una generala (también la doble y la servida).
 - Valores repetidos: se tachan solos apenas todos anotaron esa casilla.
 - Tablero: anotador más grande, mesa de paño con borde de madera y una estrella ★ en la casilla que más conviene anotar.
 - Aprender jugando: una partida guiada contra la compu que enseña a tirar, guardar dados, anotar y tachar.
