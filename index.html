@@ -383,6 +383,43 @@ h1,h2,h3{text-wrap:balance;font-weight:400}
 .rtray .rmsgs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;padding:5px 2px 2px}
 .rtray .rmsgs button{width:auto;height:38px;padding:0 11px;font-size:15px;font-weight:700;color:var(--papel);background:rgba(243,235,214,.12)}
 .rb .re.txt{font-size:19px;font-weight:800;line-height:1.15;padding:9px 15px;border-radius:16px;background:var(--papel);color:var(--carbon);filter:none;box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
+/* tablet */
+@media (min-width:700px){
+  #app{max-width:860px}
+  .screen:not(.game){width:100%;max-width:600px;margin:0 auto}
+  .result{width:min(100%,520px)}
+}
+@media (min-width:700px) and (min-height:700px){
+  .sheet{--ink:36px;--ghost:31px;--nm:22px;--tot:36px}
+  .sheet[data-np="1"],.sheet[data-np="2"]{--ink:44px;--ghost:38px;--nm:26px;--tot:44px}
+  .sheet[data-np="3"]{--ink:40px;--ghost:34px;--nm:24px;--tot:40px}
+  .sheet th.lab .lt{font-size:21px}
+  .sheet th.lab .lt.num{font-size:29px}
+  .sheet th.lab small{font-size:14px}
+  .sheet tr.sub th,.sheet tr.sub td{font-size:17px}
+  .gtop{min-height:60px;padding:10px 14px 0}
+  .icon{width:52px;height:52px}
+  .icon svg{width:28px;height:28px}
+  .gt b{font-size:25px}
+  .gt small{font-size:15px}
+  .turnbar{font-size:22px;padding:8px 22px 10px}
+  .turnbar .dot{width:16px;height:16px}
+  .hint{font-size:18px}
+  .bar .btn{min-height:64px;font-size:23px}
+  .tray{width:min(calc(100% - 30px),620px);margin-left:auto;margin-right:auto}
+}
+/* tablet acostada (o celular grande acostado): anotador a la izquierda, dados a la derecha */
+@media (min-width:900px) and (orientation:landscape){
+  #app{max-width:1400px}
+  .screen.game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);grid-template-rows:auto auto 1fr auto;column-gap:22px;padding:0 18px}
+  .screen.game .gtop{grid-column:1/-1;grid-row:1}
+  .screen.game .sheetwrap{grid-column:1;grid-row:2/5;margin:6px 0 16px}
+  .screen.game .turnbar{grid-column:2;grid-row:2;padding-left:6px;padding-right:6px}
+  .screen.game .tray{grid-column:2;grid-row:3;align-self:center;width:100%;margin:0 0 8px}
+  .screen.game .bar{grid-column:2;grid-row:4;background:none;border-top:0;padding:4px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+}
+.sheet col.labcol{width:90px}
+@media (min-width:700px) and (min-height:700px){.sheet col.labcol{width:122px}}
 /* avatares */
 .dot.av{width:32px;height:32px;display:grid;place-items:center;font-style:normal;font-size:20px;line-height:1;background:rgba(243,235,214,.1);box-shadow:0 0 0 2px var(--pc,var(--resaltador))}
 .namerow{display:flex;gap:10px;align-items:stretch}
@@ -1465,7 +1502,7 @@ function sheetHTML(){
   const parts={};g.order.forEach(p=>{parts[p]=partsOf(g,p)});
   const st=standing(g);
   const px=i=>`--pc:${COLORS[i%6]};--pcr:${COLORS_RGB[i%6]}`;
-  let h=`<colgroup><col style="width:90px">${g.order.map(()=>'<col>').join('')}</colgroup>`;
+  let h=`<colgroup><col class="labcol">${g.order.map(()=>'<col>').join('')}</colgroup>`;
   h+='<thead><tr><th class="lab" scope="col"><span class="sr">Casilla</span></th>';
   g.order.forEach((p,i)=>{
     const isAct=p===act;
@@ -2311,7 +2348,7 @@ function fiesta(p,kind){
   el=document.createElement('div');el.id='fiesta';el.setAttribute('role','status');
   el.innerHTML=`<div class="fz"><div class="fdice" aria-hidden="true">${[0,1,2,3,4].map(()=>`<span class="die" data-v="${v}">${DIE_INNER}</span>`).join('')}</div><b>${t}</b><div class="fwho">${avOf(g,p)?avOf(g,p)+' ':''}${esc(who)}</div></div>`;
   document.body.appendChild(el);
-  Sound.fiesta();
+  if(kind!=='servida')Sound.fiesta();   // con la servida ya suena el festejo de los dados
   if(navigator.vibrate)try{navigator.vibrate([80,60,80,60,200])}catch(e){}
   confetti();
   clearTimeout(fiesta.t);fiesta.t=setTimeout(()=>{const f=$('#fiesta');if(f)f.remove()},2900);
