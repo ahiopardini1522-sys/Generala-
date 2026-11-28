@@ -384,6 +384,22 @@ h1,h2,h3{text-wrap:balance;font-weight:400}
 .rtray .rmsgs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;padding:5px 2px 2px}
 .rtray .rmsgs button{width:auto;height:38px;padding:0 11px;font-size:15px;font-weight:700;color:var(--papel);background:rgba(243,235,214,.12)}
 .rb .re.txt{font-size:19px;font-weight:800;line-height:1.15;padding:9px 15px;border-radius:16px;background:var(--papel);color:var(--carbon);filter:none;box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
+/* anotador para dados de verdad */
+.screen.game.anot .tray{display:none}
+.screen.game.anot .sheetwrap{margin-bottom:10px}
+.sheet td.open.anot .cellbtn::before{background:rgba(243,235,214,.04);border:1.5px dashed rgba(243,235,214,.16)}
+.sheet td.open.anot.act .cellbtn::before{background:rgba(242,182,50,.1);border-color:rgba(242,182,50,.55)}
+.sheet td.open.anot .aplus{position:relative;z-index:1;font-size:24px;font-weight:700;line-height:1;color:rgba(242,182,50,.9)}
+.screen.game.anot #rollText{visibility:hidden}
+.waiting.anotw{font-size:17px;line-height:1.3;text-align:center;justify-content:center}
+.anotgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.anotgrid button{min-height:58px;border-radius:14px;font-size:19px;font-weight:700;background:rgba(29,58,138,.08);color:var(--carbon);padding:6px 8px;line-height:1.15}
+.anotgrid button small{display:block;font-size:13px;font-weight:600;color:rgba(26,26,31,.6)}
+.anotgrid button.zero{background:rgba(26,26,31,.06)}
+.anotgrid button.win{grid-column:1/-1;background:var(--resaltador)}
+.anotgrid button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--resaltador);background:rgba(242,182,50,.25)}
+.anotgrid button.del{grid-column:1/-1;min-height:46px;font-size:16px;color:var(--marcador);background:rgba(210,59,42,.08)}
+.setup.anot [data-act="toggle-bot"]{display:none}
 /* más dados y mesas */
 [data-dados="marfil"]{--d1:#fffef6;--d2:#fbf6e6;--d3:#e9e0c4;--dbor:#b3a67f;--dhi:rgba(255,255,255,.85);--pip-a:#4b4b54;--pip:#1a1a1f;--pip1-a:#e8776a;--pip1:#c63a2e;--dband:linear-gradient(transparent,transparent);--pipglow:none}
 [data-dados="dorado"]{--d1:#fff3bf;--d2:#e8b730;--d3:#a8740f;--dbor:#6e4a08;--dhi:rgba(255,255,255,.7);--dband:linear-gradient(125deg,transparent 35%,rgba(255,255,255,.45) 45%,transparent 55%);--pip-a:#5a400a;--pip:#2c1f04;--pip1-a:#b3291c;--pip1:#7a160d}
@@ -697,6 +713,7 @@ function newGameDoc(g,winners){
   if(g.bots){doc.bots=g.bots;doc.botLevel=g.botLevel||'normal'}
   if(isObj(g.avs))doc.avs=g.avs;
   if(isObj(g.dzs))doc.dzs=g.dzs;
+  if(g.anot)doc.anot=1;
   if(tourLen(g)){
     if(isObj(g.tour)&&!tourDone(g)){doc.tour={s:g.tour.s||1,w:{},p:{}};tourTable(g).forEach(r=>{doc.tour.w[r.q]=r.w;doc.tour.p[r.q]=r.p})}
     else doc.tour={s:doc.n,w:{},p:{}};
@@ -1195,6 +1212,7 @@ function mountHome(){
         <button class="btn" id="btnJoin" data-act="join">Unirme</button>
       </div>
       <button class="btn ghost" data-act="setup">Jugar en este celular</button>
+      <button class="btn ghost" data-act="anotador">✍️ Anotador para dados de verdad</button>
       ${saved?'<button class="btn ghost" data-act="resume-local">Seguir la partida de este celular</button>':''}
     </div>
     <div class="friends" id="friendsBox"></div>
@@ -1230,16 +1248,16 @@ function focusName(){const el=$('#nameInput');if(el)el.focus()}
 /* ---- jugar en un mismo celular ---- */
 function mountSetup(){
   app.innerHTML=`
-  <section class="screen scroll setup" aria-label="Jugadores">
+  <section class="screen scroll setup${ui.setupAnot?' anot':''}" aria-label="Jugadores">
     <div class="topline"><button class="btn small ghost" data-act="back-home">${ICON.back} Volver</button></div>
-    <h2 class="h1">Jugadores</h2>
-    <p class="note">Se pasan el celular al terminar cada turno. Se juega en el orden de la lista. Tocá el 🤖 de un lugar para que juegue la compu.</p>
+    <h2 class="h1">${ui.setupAnot?'Anotador':'Jugadores'}</h2>
+    <p class="note">${ui.setupAnot?'Tiran los dados de verdad en la mesa y acá anotan los puntos de cada uno. Los totales y los repetidos se calculan solos.':'Se pasan el celular al terminar cada turno. Se juega en el orden de la lista. Tocá el 🤖 de un lugar para que juegue la compu.'}</p>
     <ul class="plist inputs" id="setupList"></ul>
     <button class="btn small ghost" id="addBtn" data-act="add-player">+ Agregar jugador</button>
     <div id="botBox" hidden><h2 class="h2">Nivel de la compu</h2><div class="seg" id="botSeg" role="group" aria-label="Nivel de la compu"></div></div>
     <div><h2 class="h2">Generala servida</h2><div class="seg" id="setupSeg" role="group" aria-label="Generala servida"></div></div>
     <div><h2 class="h2">Partidas</h2><div class="seg" id="tourSeg" role="group" aria-label="Cantidad de partidas"></div></div>
-    <button class="btn primary" data-act="start-local">Empezar</button>
+    <button class="btn primary" data-act="start-local">${ui.setupAnot?'Empezar a anotar':'Empezar'}</button>
   </section>`;
   renderSetupList();updateSetup();
 }
@@ -1255,7 +1273,7 @@ function updateSetup(){
   const w=ui.opts.servida!=='60';
   $('#setupSeg').innerHTML=`<button class="${w?'on':''}" data-act="opt-local" data-v="win" aria-pressed="${w}">Gana la partida</button><button class="${w?'':'on'}" data-act="opt-local" data-v="60" aria-pressed="${!w}">Vale 60 puntos</button>`;
   const anyBot=ui.setupBots.some((b,i)=>b&&i<ui.setupNames.length),easy=ui.botLevel==='easy';
-  $('#botBox').hidden=!anyBot;
+  $('#botBox').hidden=!anyBot||!!ui.setupAnot;
   $('#tourSeg').innerHTML=tourSegHTML(+ui.opts.torneo||0,'opt-torneo-local');
   $('#botSeg').innerHTML=`<button class="${easy?'on':''}" data-act="bot-level" data-v="easy" aria-pressed="${easy}">Fácil</button><button class="${easy?'':'on'}" data-act="bot-level" data-v="normal" aria-pressed="${!easy}">Normal</button>`;
 }
@@ -1270,8 +1288,9 @@ function startLocal(){
   G=null;
   const tl=[3,5].includes(+ui.opts.torneo)?+ui.opts.torneo:0;
   const doc={code:null,hostId:null,status:'playing',opts:Object.assign({servida:ui.opts.servida},tl?{torneo:tl}:{}),tour:tl?{s:1,w:{},p:{}}:null,order:ids,names:nm,gone:{},sheets:{},turn:0,roll:0,dice:[],held:NO_HOLD(),seq:0,evt:{n:0},winners:[],endReason:null,n:1};
-  if(nb){doc.bots=bm;doc.botLevel=ui.botLevel}
+  if(nb&&!ui.setupAnot){doc.bots=bm;doc.botLevel=ui.botLevel}
   if(Object.keys(av).length)doc.avs=av;
+  if(ui.setupAnot)doc.anot=1;
   setGame(doc);
   persistLocal();
 }
@@ -1505,6 +1524,7 @@ function bestPick(g){
 }
 function hintHTML(){
   const g=G,roll=g.roll||0;
+  if(g.anot)return g.status==='playing'?'Si te equivocás, tocá la casilla para cambiarla o borrarla.':'';
   const ts=tutStep();
   if(ts)return `<div class="tutbox" role="status"><span>💡 ${ts.t}</span><button class="tskip" data-act="tut-skip">Saltar</button></div>`;
   if(g.status==='finished')return g.endReason==='servida'?'¡Generala servida! La partida terminó.':'Todas las planillas están completas.';
@@ -1557,7 +1577,10 @@ function sheetHTML(){
             inner+=`<button class="cellbtn" data-act="cut" data-p="${esc(p)}" data-k="${c.k}" aria-label="${esc(lab)}"></button>`;
           }
         }else inner='<svg class="tachado" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 19C14 15 25 9 36 4"/></svg><span class="sr">tachado</span>';
+        if(g.anot&&g.status==='playing')inner+=`<button class="cellbtn" data-act="anot" data-p="${esc(p)}" data-k="${c.k}" aria-label="${esc('Cambiar '+c.n+' de '+nameOf(p))}"></button>`;
         h+=`<td class="${cls}done${fresh}${last}${flags}" style="--pcr:${COLORS_RGB[i%6]}">${inner}</td>`;
+      }else if(g.anot&&g.status==='playing'&&!isGone(g,p)){
+        h+=`<td class="${cls}open anot"><button class="cellbtn" data-act="anot" data-p="${esc(p)}" data-k="${c.k}" aria-label="${esc('Anotar '+c.n+' para '+nameOf(p))}">${isAct?'<span class="aplus" aria-hidden="true">+</span>':''}</button></td>`;
       }else if(isAct&&mine&&pot[c.k]!==undefined){
         const pv=pot[c.k],sel=ui.selected===c.k;
         const label=(pv>0?'Anotar '+pv:'Tachar')+' en '+c.n;
@@ -1593,6 +1616,7 @@ function sheetHTML(){
   return h;
 }
 function barHTML(){
+  if(G&&G.anot&&G.status==='playing'){const a=activePid();return `<div class="waiting anotw"><span>✍️ Le toca a <b>${avOf(G,a)?avOf(G,a)+' ':''}${esc(nameOf(a))}</b>. Cuando termine de tirar, tocá la casilla donde anota.</span></div>`}
   const g=G;
   if(g.status==='finished')return '<button class="btn primary grow" data-act="results">Ver resultados</button>';
   const act=activePid();
@@ -1686,6 +1710,8 @@ function evtText(g){
   if(e.u)return `${nameOf(e.pid)} deshizo su última jugada`;
   if(!c)return '';
   const n=nameOf(e.pid);
+  if(e.d)return `Se borró ${c.n} de ${n}`;
+  if(e.e)return `Se corrigió ${c.n} de ${n}: ${e.v>0?e.v:'tachado'}`;
   const tl=e.t?' (se le acabó el tiempo)':'';
   return (e.v>0?`${n} anotó ${e.v} en ${c.n}`:`${n} tachó ${c.n}`)+tl;
 }
@@ -2343,11 +2369,51 @@ function tutGlow(){
 
 // En una partida online, la bandeja muestra los dados del jugador que tiene el turno.
 function trayLook(){
+  const sc=$('.screen.game');if(sc)sc.classList.toggle('anot',!!(G&&G.anot));
   const t=$('#dice');if(!t)return;
   const g=G,p=g&&g.order?activePid():null;
   const v=ui.mode==='online'&&p&&isObj(g.dzs)&&DADOS.some(x=>x.k===g.dzs[p])?g.dzs[p]:'';
   if(v&&v!==Look.dados)t.setAttribute('data-dados',v);else t.removeAttribute('data-dados');
 }
+/* ================= anotador para dados de verdad ================= */
+function anotOptions(g,p,k){
+  const o=g.opts||{},sh=sheetOf(g,p),z={v:0,t:'0',s:'tachar',z:1};
+  if(k[0]==='n'){const f=+k.slice(1);return [1,2,3,4,5].map(n=>({v:n*f,t:String(n*f),s:n===1?`un ${f}`:`${n} dados de ${f}`})).concat([z])}
+  if(k==='esc')return [{v:20,t:'20',s:'armada'},{v:25,t:'25',s:'servida'},z];
+  if(k==='ful')return [{v:30,t:'30',s:'armado'},{v:35,t:'35',s:'servido'},z];
+  if(k==='pok')return [{v:40,t:'40',s:'armado'},{v:45,t:'45',s:'servido'},z];
+  if(k==='gen'){const a=[{v:50,t:'50',s:'armada'}];if(o.servida==='60')a.push({v:60,t:'60',s:'servida'});else a.push({v:'win',t:'¡Servida!',s:'gana la partida',w:1});return a.concat([z])}
+  if(k==='gdo')return (sh.gen>0)?[{v:100,t:'100',s:'segunda generala'},z]:[{v:0,t:'0',s:'tachar (antes hay que anotar la Generala)',z:1}];
+  return [z];
+}
+function openAnotPicker(p,k){
+  const g=G;if(!g||!g.anot||g.status!=='playing'||!CAT[k]||!g.order.includes(p))return;
+  const cur=sheetOf(g,p)[k];
+  const ops=anotOptions(g,p,k);
+  const tn=CAT[k].n;
+  openModal(`${tn.charAt(0).toUpperCase()+tn.slice(1)} · ${nameOf(p)}`,`<div class="anotgrid" id="anotGrid">${ops.map(x=>`<button class="${x.z?'zero':''}${x.w?' win':''}" data-act="anot-set" data-p="${esc(p)}" data-k="${k}" data-v="${x.v}" aria-pressed="${cur!==undefined&&cur===x.v}">${x.t}<small>${esc(x.s)}</small></button>`).join('')}${cur!==undefined?`<button class="del" data-act="anot-set" data-p="${esc(p)}" data-k="${k}" data-v="del">Borrar lo anotado</button>`:''}</div>`);
+}
+function setAnot(p,k,raw){
+  const g=G;if(!g||!g.anot||g.status!=='playing'||!CAT[k]||!g.order.includes(p))return;
+  closeModal();
+  if(raw==='win'){
+    sendPatch({status:'finished',winners:[p],endReason:'servida'});
+    return;
+  }
+  const ok=raw==='del'||anotOptions(g,p,k).some(x=>String(x.v)===String(raw));
+  if(!ok)return;
+  const g2=JSON.parse(JSON.stringify(g));
+  g2.sheets=g2.sheets||{};g2.sheets[p]=g2.sheets[p]||{};
+  const was=g2.sheets[p][k],v=raw==='del'?0:+raw;
+  if(raw==='del'){if(was===undefined)return;delete g2.sheets[p][k];if(k==='gen'&&g2.sheets[p].gdo>0)delete g2.sheets[p].gdo}
+  else g2.sheets[p][k]=v;
+  if(was===undefined&&raw!=='del'){g2.turn=g2.order.indexOf(p);g2.turn=nextTurn(g2)}
+  g2.evt={n:((g.evt&&g.evt.n)||0)+1,pid:p,k,v,d:raw==='del'?1:null,e:was!==undefined&&raw!=='del'?1:null};
+  delete g2.undo;
+  if(allDone(g2)){g2.status='finished';g2.winners=winnersOf(g2);g2.endReason='full'}
+  setGame(g2);persistLocal();
+}
+
 /* ================= avatares y festejo ================= */
 const AVATARS=['🐶','🐱','🦊','🐻','🐼','🐸','🦁','🐯','🐵','🐧','🦉','🐢','🐙','🦄','😎','🤠','🥳','👽','⚽','🎸','🌵','🍕','🧉','🚀'];
 const isAv=v=>AVATARS.includes(v);
@@ -2465,7 +2531,7 @@ const Stats=(()=>{
   };
 })();
 function statEntry(g){
-  if(g.tut)return null;
+  if(g.tut||g.anot)return null;
   let p,mode;
   const al=alive(g);
   if(al.length<2)return null;
@@ -3232,7 +3298,10 @@ const ACT={
     if(code.length!==4){toast('El código tiene 4 letras o números.');return}
     joinRoom(code);
   },
-  setup(){if(!ui.setupAvs[0]&&myAv())ui.setupAvs[0]=myAv();ui.screen='setup';render()},
+  setup(){if(!ui.setupAvs[0]&&myAv())ui.setupAvs[0]=myAv();ui.setupAnot=false;ui.screen='setup';render()},
+  anotador(){if(!ui.setupAvs[0]&&myAv())ui.setupAvs[0]=myAv();ui.setupAnot=true;ui.screen='setup';render()},
+  anot(el){openAnotPicker(el.dataset.p,el.dataset.k)},
+  'anot-set'(el){setAnot(el.dataset.p,el.dataset.k,el.dataset.v)},
   'back-home'(){goHome()},
   'add-player'(){
     if(ui.setupNames.length<MAX_PLAYERS){ui.setupNames.push('');ui.setupBots.push(false);ui.setupAvs.push('');renderSetupList();updateSetup();const l=$('#sn'+(ui.setupNames.length-1));if(l)l.focus()}
@@ -3379,7 +3448,7 @@ if(hot&&typeof hot.ready==='function')hot.ready(start);
 else start((hot&&hot.data)||{});
 
 // ganchos para pruebas
-window.__G={AVATARS,fiesta,bestPick,drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
+window.__G={anotOptions,AVATARS,fiesta,bestPick,drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
   state:()=>({G,me:{pid:me.pid,name:me.name},screen:ui.screen,mode:ui.mode,selected:ui.selected,spectator:ui.spectator,net:{status:Net.status,code:Net.code,canWrite:Net.canWrite,players:Net.players,cuts:Net.cuts,reacts:Net.reacts},
     friends:{fid:Fr.fid,list:Fr.friends.map(f=>({id:f.id,name:f.name})),hellos:Fr.hellos.slice(),invited:Object.assign({},Fr.invited),
       notices:Fr.notices.map(n=>({kind:n.kind,from:n.from,name:n.name,room:n.room||null})),inbox:Object.keys(Net.inbox)}})};
