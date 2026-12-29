@@ -1,5 +1,5 @@
 /* Service worker de la Generala: deja la app lista para abrirse sin conexión. */
-const VERSION = 'gnrl-a2ef5d7002';
+const VERSION = 'gnrl-9881e55b0f';
 const CORE = ['./', 'index.html', 'net.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png'];
 

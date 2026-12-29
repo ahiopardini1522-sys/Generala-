@@ -1510,15 +1510,16 @@ function mountHome(){
 function updateHome(){
   const note=$('#connNote');if(!note)return;
   renderHomeExtras();
-  let msg,canCreate=false,canJoin=false;
+  let msg;
   if(Net.status==='connecting')msg='Conectando el modo online…';
   else if(Net.status==='offline')msg='No hay conexión con el servidor de partidas. Podés jugar en este celular igual.';
-  else if(Net.canWrite===false){msg='Tu acceso es de solo lectura: podés mirar una sala con su código, pero para jugar online necesitás permiso de edición.';canJoin=true}
-  else{msg='Online listo. Creá una sala y pasales el código a tus amigos.';canCreate=canJoin=true}
+  else if(Net.canWrite===false){msg='Tu acceso es de solo lectura: podés mirar una sala con su código, pero para jugar online necesitás permiso de edición.'}
+  else{msg='Online listo. Creá una sala y pasales el código a tus amigos.'}
   note.textContent=msg;
   if(Net.status==='offline'){const b=document.createElement('button');b.className='link';b.dataset.act='retry';b.textContent='Reintentar';note.append(' ',b)}
-  $('#btnCreate').disabled=!canCreate||ui.busy;
-  $('#btnJoin').disabled=!canJoin||ui.busy;
+  const wait=ui.busy||(Net.status==='connecting'&&!!ui.netWant);
+  $('#btnCreate').textContent=wait?'Conectando…':'Crear sala';
+  $('#btnCreate').setAttribute('aria-busy',String(!!wait));
   if(window.__renderInstall)window.__renderInstall();
 }
 function setBusy(b){ui.busy=b;if(ui.screen==='home'&&ui.mounted==='home')updateHome()}
@@ -3626,8 +3627,11 @@ async function initNet(roomHint){
     Net.status=db?'ready':'offline';
   }catch(e){Net.status='offline'}
   render();
-  if(Net.status==='ready'){startInboxSub();flushHellos();autoRejoin(roomHint)}
+  if(Net.status==='ready'){startInboxSub();flushHellos()}
+  if(!netWantRun()&&Net.status==='ready')autoRejoin(roomHint);
 }
+function netWake(){if(Net.status==='offline'&&ui.screen==='home'&&!document.hidden){Net.status='connecting';render();initNet()}}
+window.addEventListener('online',netWake);document.addEventListener('visibilitychange',netWake);
 async function autoRejoin(hint){
   if(ui.mode==='local'||Net.code)return;
   const code=String(hint||store.get('room')||'').toUpperCase();
@@ -3649,7 +3653,8 @@ function netError(e){
   setBusy(false);
   const c=e&&e.code;
   let m='No se pudo conectar. Probá de nuevo.';
-  if(c==='invalid_argument')m='No se pudo guardar. Puede que la sala ya no exista o que se haya cortado la conexión.';
+  if(c==='timeout')m='El servidor no respondió. Fijate si tenés internet y probá de nuevo.';
+  else if(c==='invalid_argument')m='No se pudo guardar. Puede que la sala ya no exista o que se haya cortado la conexión.';
   else if(c==='resource_exhausted')m='Demasiadas acciones juntas. Esperá un momento y probá de nuevo.';
   else if(c==='quota_exceeded')m='Se llenó el espacio de la página. Avisale a quien la creó.';
   else if(c==='revoked')m='Perdiste el acceso a esta página.';
@@ -3748,42 +3753,69 @@ async function leaveRoom(silent){
     }
   }catch(e){}
 }
+// Los botones online siempre contestan: si falta conexión, avisan, reintentan y siguen solos cuando vuelve.
+const NET_WAIT=()=>window.__NETWAIT||12000;
+const limit=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),NET_WAIT()))]);
+function netGate(fn){ // true si se puede seguir ahora
+  if(ui.busy){toast('Un momento, estoy conectando…',2200);return false}
+  if(Net.status==='ready'){
+    if(Net.canWrite===false&&fn.write){toast('Con tu acceso podés mirar, pero no crear salas.',3600);return false}
+    return true;
+  }
+  ui.netWant=fn;
+  toast('Conectando… sigo solo apenas haya conexión.',3200);
+  if(Net.status==='offline'){Net.status='connecting';render();initNet()}
+  return false;
+}
+function netWantRun(){
+  const fn=ui.netWant;ui.netWant=null;
+  if(!fn||Net.code||ui.screen!=='home')return false;
+  if(Net.status==='ready'){fn();return true}
+  toast('No se pudo conectar con el modo online. Fijate si tenés internet; si sigue igual, cerrá el juego y abrilo de nuevo.',6000);
+  return false;
+}
 async function createRoom(opts){
   const name=cleanName();
   if(!name){toast('Escribí tu nombre primero.');focusName();return}
-  if(Net.status!=='ready'||Net.canWrite===false||ui.busy)return;
+  const again=()=>createRoom(opts);again.write=true;
+  if(!netGate(again))return;
   setBusy(true);
-  try{
+  for(let go=0;go<2;go++)try{
     ensurePid();me.name=name;ui.name=name;store.set('name',name);
     let code='',free=false;
     for(let t=0;t<8&&!free;t++){
       code=genCode();
-      const s=await Net.db.doc('games/'+code).get();
+      const s=await limit(Net.db.doc('games/'+code).get());
       free=!s.exists;
     }
     if(!free)throw {code:'unavailable'};
-    await Net.db.doc('games/'+code).set({code,hostId:me.pid,status:'lobby',opts:{servida:'win'},n:0,createdAt:Date.now()});
-    await Net.db.doc(`games/${code}/players/${me.pid}`).set(Object.assign({id:me.pid,name,joinedAt:Date.now()},fidDoc(),avDoc(),{dz:Look.dados}));
+    await limit(Net.db.doc('games/'+code).set({code,hostId:me.pid,status:'lobby',opts:{servida:'win'},n:0,createdAt:Date.now()}));
+    await limit(Net.db.doc(`games/${code}/players/${me.pid}`).set(Object.assign({id:me.pid,name,joinedAt:Date.now()},fidDoc(),avDoc(),{dz:Look.dados})));
     store.set('room',code);
     subscribe(code);
     flushHellos();
     if(opts&&opts.invite)sendInvite(opts.invite);
-  }catch(e){netError(e)}
+    return;
+  }catch(e){
+    const c=e&&e.code;
+    if(go===1||c==='quota_exceeded'||c==='revoked'||c==='resource_exhausted'){netError(e);return}
+    await sleep(700);   // un tropiezo de la conexión: se prueba una vez más
+  }
 }
 // true si entró; 'gone' si la sala ya no existe, empezó o está llena; false si no se pudo
 async function joinRoom(code,opts){
   const name=cleanName();
   if(!name){toast('Escribí tu nombre primero.');focusName();return false}
-  if(Net.status!=='ready'||ui.busy)return false;
+  if(!netGate(()=>joinRoom(code,opts)))return false;
   setBusy(true);
   try{
-    const snap=await Net.db.doc('games/'+code).get();
+    const snap=await limit(Net.db.doc('games/'+code).get());
     if(!snap.exists){setBusy(false);toast('No encontramos esa sala. Revisá el código.');return 'gone'}
     const g=snap.data();
     if(opts&&opts.lobbyOnly&&g.status!=='lobby'){setBusy(false);toast('Esa partida ya empezó.');return 'gone'}
     ensurePid();me.name=name;ui.name=name;store.set('name',name);
     if(g.status==='lobby'&&Net.canWrite!==false){
-      const list=await Net.db.collection(`games/${code}/players`).get();
+      const list=await limit(Net.db.collection(`games/${code}/players`).get());
       const mine=list.docs.find(d=>d.id===me.pid);
       if(!mine&&list.size>=MAX_PLAYERS){setBusy(false);toast(`La sala está llena (máximo ${MAX_PLAYERS}).`);return 'gone'}
       await Net.db.doc(`games/${code}/players/${me.pid}`).set(Object.assign({id:me.pid,name,joinedAt:mine?((mine.data().joinedAt)||Date.now()):Date.now()},fidDoc(),avDoc(),{dz:Look.dados}));
