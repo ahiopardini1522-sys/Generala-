@@ -35,3 +35,12 @@ La Generala para jugar con amigos, online o pasándose un solo celular.
 - Se instala como app: en Android desde el menú del navegador (Instalar app), en iPhone con Compartir y Agregar a inicio.
 
 Las salas online y las invitaciones usan servidores públicos y gratuitos de mensajes (MQTT). Viajan apodos, jugadas y un código de amigo al azar (6 letras y números: no es tu nombre ni tu teléfono). Quien conozca el código de una sala o de un amigo podría leer esa sala o ese buzón, así que no uses datos personales como apodo.
+
+## Modos de juego (nuevo)
+
+Al armar la partida (en este celular o en la sala online, lo elige el anfitrión) se pueden prender, y combinar:
+
+- 🃏 **Cartas especiales**: cada uno arranca con 2 cartas y gana otra cada 3 turnos (hasta 4). Tirada extra, Cambiar un dado y Bloquear una casilla de un rival en su próximo turno. La compu también las usa.
+- ⚡ **Relámpago**: 5 segundos para decidir (7 en la primera tirada). Si tardás, tira solo; si no quedan tiradas, anota en lo que más conviene.
+- 🎡 **Ruleta de la ronda**: antes de cada ronda una ruleta cambia una regla: números dobles, cuatro tiradas, solo dos tiradas, full de lujo, escalera premiada o todo servido.
+- ⚔️ **Duelo**: en cada ronda todos reciben los mismos dados.
