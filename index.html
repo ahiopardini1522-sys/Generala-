@@ -492,6 +492,33 @@ body{font-feature-settings:"lnum","tnum";-webkit-font-smoothing:antialiased}
 .rlt b{display:block;font-size:21px;margin-top:4px}
 .rlt p{font-size:14.5px;color:rgba(246,236,210,.8);margin-top:6px}
 .rlt.done b{color:#ffd76a}
+.carta.c-doble{background:linear-gradient(160deg,#f3e6ff,#cfa9f2);box-shadow:0 2px 0 #8256ad,0 4px 8px rgba(0,0,0,.25)}
+.carta.c-frio{background:linear-gradient(160deg,#e4fbff,#9bdcea);box-shadow:0 2px 0 #4b9bac,0 4px 8px rgba(0,0,0,.25)}
+.carta.c-robar{background:linear-gradient(160deg,#e9f8dd,#acd68c);box-shadow:0 2px 0 #6b964a,0 4px 8px rgba(0,0,0,.25)}
+.carta.c-escudo{background:linear-gradient(160deg,#f1f3f6,#c3cbd6);box-shadow:0 2px 0 #848f9e,0 4px 8px rgba(0,0,0,.25)}
+.carta.c-escudo:disabled{opacity:.85}
+.carta:disabled{box-shadow:none}
+.histbtn{width:100%;margin:4px 0 10px}
+.chart{display:block;width:100%;height:auto;margin-top:4px}
+.chart text{font-family:GBody,system-ui,sans-serif;font-size:11px;fill:rgba(26,26,31,.72)}
+.chleg{display:flex;gap:14px;font-size:13.5px;color:rgba(26,26,31,.72);margin-top:2px}
+.chleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.catavg{list-style:none;display:grid;gap:6px;margin-top:4px}
+.catavg li{display:grid;grid-template-columns:86px 1fr 44px;align-items:center;gap:9px;font-size:14.5px;color:var(--carbon)}
+.catavg .tr{height:9px;border-radius:5px;background:rgba(29,58,138,.12);overflow:hidden}
+.catavg .tr i{display:block;height:100%;border-radius:5px;background:var(--tinta)}
+.catavg em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.histl{list-style:none;display:grid;gap:7px;margin-top:8px}
+.histl button{display:block;width:100%;text-align:left;padding:10px 13px;border-radius:12px;background:rgba(29,58,138,.07);color:var(--carbon);border:0;font:inherit}
+.histl b{display:block;font-family:GBody,system-ui,sans-serif;font-size:16px;font-weight:700;color:var(--carbon)}
+.histl span{display:block;font-size:14px;color:rgba(26,26,31,.72);margin-top:2px}
+.htabw{overflow-x:auto;margin:8px 0 14px}
+.htab{width:100%;border-collapse:collapse;font-size:15px;color:var(--carbon);font-variant-numeric:tabular-nums}
+.htab th,.htab td{padding:6px 7px;border-bottom:1px solid rgba(26,26,31,.12);text-align:center}
+.htab th:first-child{text-align:left;font-weight:600}
+.htab thead th{font-weight:700;overflow-wrap:anywhere}
+.htab td s{color:rgba(26,26,31,.55)}
+.htab tfoot td,.htab tfoot th{font-weight:800;font-size:17px;border-bottom:0}
 .swatch[aria-pressed="true"]{background:rgba(242,182,50,.18);box-shadow:inset 0 0 0 2px var(--resaltador)}
 .swatch[aria-pressed="true"]>i{box-shadow:inset 0 0 0 2px rgba(26,26,31,.35)}
 /* menú con íconos */
@@ -738,12 +765,21 @@ const RULETA=[
   {k:'t2',e:'✌️',n:'Solo dos tiradas',t:'Esta ronda se tira como mucho 2 veces.'},
   {k:'ful',e:'🏠',n:'Full de lujo',t:'Esta ronda el full vale como un póker: 40, o 45 servido.'},
   {k:'esc',e:'🪜',n:'Escalera premiada',t:'Esta ronda la escalera vale 10 puntos más.'},
-  {k:'serv',e:'⭐',n:'Todo servido',t:'Esta ronda todas las jugadas valen como servidas.'}
+  {k:'serv',e:'⭐',n:'Todo servido',t:'Esta ronda todas las jugadas valen como servidas.'},
+  {k:'oro',e:'👑',n:'Generala de oro',t:'Esta ronda la generala vale 80.'},
+  {k:'bajos',e:'🐜',n:'Los chicos al poder',t:'Esta ronda el 1, el 2 y el 3 valen el triple.'},
+  {k:'pok',e:'💎',n:'Póker de lujo',t:'Esta ronda el póker vale 20 puntos más.'},
+  {k:'regalo',e:'🎁',n:'Regalo de 5',t:'Esta ronda, si sumás algo, te llevás 5 puntos más.'},
+  {k:'corta',e:'🐍',n:'Escalera corta',t:'Esta ronda alcanza con 4 números seguidos para la escalera.'}
 ];
 const CARTAS={
   mas:{e:'➕',n:'Tirada extra',t:'Tirás una vez más en este turno.'},
   cara:{e:'🎯',n:'Cambiar un dado',t:'Elegís un dado y le ponés la cara que quieras.'},
-  tapa:{e:'🔒',n:'Bloquear',t:'Le tapás una casilla a un rival en su próximo turno.'}
+  tapa:{e:'🔒',n:'Bloquear',t:'Le tapás una casilla a un rival en su próximo turno.'},
+  doble:{e:'✨',n:'Doble puntaje',t:'Lo que anotes en este turno vale el doble.'},
+  frio:{e:'❄️',n:'Congelar',t:'Un rival tiene una tirada menos en su próximo turno.'},
+  robar:{e:'🧲',n:'Robar carta',t:'Le sacás una carta al azar a un rival.'},
+  escudo:{e:'🛡️',n:'Escudo',t:'Se usa solo: frena la próxima carta que te tiren.'}
 };
 const CARD_KEYS=Object.keys(CARTAS),HAND_MAX=4;
 function mix(s){let h=hash(String(s));h^=h>>>16;h=Math.imul(h,0x45d9f3b)>>>0;h^=h>>>16;h=Math.imul(h,0x45d9f3b)>>>0;h^=h>>>16;return h>>>0}
@@ -752,7 +788,9 @@ const seedOf=g=>String((g&&g.sd)||((g&&g.code)||'L')+':'+((g&&g.n)||1));
 function ruleOf(g,p){
   if(!modeOn(g,'ruleta')||!Array.isArray(g.order)||!g.order.length)return null;
   const r=filled(sheetOf(g,p||activeOf(g)));
-  return RULETA[mix(seedOf(g)+':ruleta:'+r)%RULETA.length];
+  // orden mezclado con la semilla: en una partida no se repite ninguna regla
+  const sd=seedOf(g),ord=RULETA.map((x,i)=>[mix(sd+':ruleta:'+i),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  return RULETA[ord[r%ord.length][1]];
 }
 const openCells=(g,p)=>CATS.filter(c=>sheetOf(g,p)[c.k]===undefined).map(c=>c.k);
 function blkOf(g,p){
@@ -761,14 +799,15 @@ function blkOf(g,p){
   if(!k||!CAT[k]||sheetOf(g,p)[k]!==undefined)return null;
   return openCells(g,p).length>1?k:null;   // si es la única que le queda, no se puede tapar
 }
+const isFrozen=(g,p)=>!!(g&&isObj(g.frz)&&g.frz[p]);
 function maxRolls(g){
-  const r=ruleOf(g),k=r?r.k:'';
-  return (k==='t4'?4:k==='t2'?2:3)+(modeOn(g,'cartas')?Math.min(2,+g.xr||0):0);
+  const r=ruleOf(g),k=r?r.k:'',ca=modeOn(g,'cartas');
+  return (k==='t4'?4:k==='t2'?2:3)+(ca?Math.min(2,+g.xr||0):0)-(ca&&isFrozen(g,activeOf(g))?1:0);
 }
 function optsOf(g,p){
   p=p||activeOf(g);
   const r=ruleOf(g,p);
-  return Object.assign({},(g&&g.opts)||{},{rr:r?r.k:'',blk:blkOf(g,p),mr:maxRolls(g)});
+  return Object.assign({},(g&&g.opts)||{},{rr:r?r.k:'',blk:blkOf(g,p),mr:maxRolls(g),x2:modeOn(g,'cartas')&&g.x2?1:0});
 }
 function dieFor(g,n,i){ // en duelo, todos los de la misma ronda reciben los mismos dados
   if(!modeOn(g,'duelo'))return rollDie();
@@ -778,49 +817,67 @@ const randCard=()=>CARD_KEYS[randInt(CARD_KEYS.length)];
 function modeInit(doc,opts){
   const o=opts||doc.opts||{};
   doc.sd=Math.random().toString(36).slice(2,10);
-  doc.xr=0;doc.blocks=null;doc.cev=null;
+  doc.xr=0;doc.x2=0;doc.blocks=null;doc.frz=null;doc.cev=null;
   if(o.cartas&&!doc.anot&&!doc.tut){const c={};(doc.order||[]).forEach(p=>{c[p]=[randCard(),randCard()]});doc.cards=c}
   else doc.cards=null;
   return doc;
 }
 function tapaTargets(g,p){return alive(g).filter(q=>q!==p&&!blkOf(g,q)&&filled(sheetOf(g,q))<CATS.length&&openCells(g,q).length>=2)}
+const rivals=(g,p)=>alive(g).filter(q=>q!==p&&filled(sheetOf(g,q))<CATS.length);
+const handOf=(g,p)=>((g.cards&&g.cards[p])||[]);
+function cardTargets(g,p,c){
+  if(c==='tapa')return tapaTargets(g,p);
+  if(c==='frio')return rivals(g,p).filter(q=>!isFrozen(g,q));
+  if(c==='robar')return alive(g).filter(q=>q!==p&&handOf(g,q).length>0);
+  return [];
+}
 function cardOk(g,p,c){
   if(!g||g.status!=='playing'||activeOf(g)!==p)return false;
   const roll=g.roll||0;
   if(c==='mas')return roll>=1&&(+g.xr||0)<2;
   if(c==='cara')return roll>=1&&Array.isArray(g.dice)&&g.dice.length===5;
-  if(c==='tapa')return tapaTargets(g,p).length>0;
-  return false;
+  if(c==='doble')return roll>=1&&!g.x2;
+  if(c==='tapa'||c==='frio'||c==='robar')return cardTargets(g,p,c).length>0;
+  return false;   // el escudo no se juega: se activa solo
 }
 function actCard(g,p,c,a){
   if(!modeOn(g,'cartas')||!cardOk(g,p,c))return null;
   const hand=((g.cards&&g.cards[p])||[]).slice(),ix=hand.indexOf(c);
   if(ix<0)return null;
   hand.splice(ix,1);
-  const patch={cards:{[p]:hand},cev:{n:((g.cev&&g.cev.n)||0)+1,p,c,q:null,k:null}};
+  const patch={cards:{[p]:hand},cev:{n:((g.cev&&g.cev.n)||0)+1,p,c,q:null,k:null,sh:0}};
   if(c==='mas')patch.xr=(+g.xr||0)+1;
   else if(c==='cara'){
     const i=a&&+a.i,v=a&&+a.v;
     if(!(i>=0&&i<5&&v>=1&&v<=6))return null;
     const d=g.dice.slice();d[i]=v;patch.dice=d;
-  }else{
+  }else if(c==='doble')patch.x2=1;
+  else{
     const q=a&&a.q,k=a&&a.k;
-    if(!tapaTargets(g,p).includes(q)||!CAT[k]||sheetOf(g,q)[k]!==undefined)return null;
-    patch.blocks={[q]:k};patch.cev.q=q;patch.cev.k=k;
+    if(!cardTargets(g,p,c).includes(q))return null;
+    if(c==='tapa'&&(!CAT[k]||sheetOf(g,q)[k]!==undefined))return null;
+    patch.cev.q=q;
+    const qh=handOf(g,q).slice(),sx=qh.indexOf('escudo');
+    if(sx>=0){qh.splice(sx,1);patch.cards[q]=qh;patch.cev.sh=1;return patch}   // el escudo frena la carta y se gasta
+    if(c==='tapa'){patch.blocks={[q]:k};patch.cev.k=k}
+    else if(c==='frio')patch.frz={[q]:1};
+    else{const got=qh.splice(randInt(qh.length),1)[0];hand.push(got);patch.cards[q]=qh}
   }
   return patch;
 }
+function isCorta(d){return ['1234','2345','3456'].some(x=>[...x].every(n=>d.includes(+n)))}
 function potentials(d,roll,sheet,opts){
   const out={};
   if(!d||d.length!==5||!d[0]||roll<1)return out;
   const o=opts||{},rr=o.rr||'',c=counts(d),first=roll===1||rr==='serv';
   const set=(k,v)=>{if(sheet[k]===undefined&&k!==o.blk)out[k]=v};
-  for(let n=1;n<=6;n++)set('n'+n,c[n]*n*(rr==='dob'?2:1));
-  set('esc',isEsc(d)?(first?25:20)+(rr==='esc'?10:0):0);
+  for(let n=1;n<=6;n++)set('n'+n,c[n]*n*(rr==='dob'?2:rr==='bajos'&&n<=3?3:1));
+  set('esc',isEsc(d)||(rr==='corta'&&isCorta(d))?(first?25:20)+(rr==='esc'?10:0):0);
   set('ful',isFull(d)?(rr==='ful'?(first?45:40):(first?35:30)):0);
-  set('pok',isPoker(d)?(first?45:40):0);
-  set('gen',isGenerala(d)?(first&&o.servida==='60'?60:50):0);
+  set('pok',isPoker(d)?(first?45:40)+(rr==='pok'?20:0):0);
+  set('gen',isGenerala(d)?(rr==='oro'?80:first&&o.servida==='60'?60:50):0);
   set('gdo',isGenerala(d)&&sheet.gen>0?100:0);
+  if(rr==='regalo'||o.x2)for(const k in out)if(out[k]>0)out[k]=(out[k]+(rr==='regalo'?5:0))*(o.x2?2:1);
   return out;
 }
 function comboName(d,roll){
@@ -885,6 +942,8 @@ function actScore(g,k){
   const v=pot[k];
   const patch={sheets:{[p]:{[k]:v}},roll:0,dice:[],held:NO_HOLD(),evt:{n:((g.evt&&g.evt.n)||0)+1,pid:p,k,v,u:null,t:null}};
   if(+g.xr)patch.xr=0;
+  if(g.x2)patch.x2=0;
+  if(isFrozen(g,p))patch.frz={[p]:null};
   if(isObj(g.blocks)&&g.blocks[p])patch.blocks={[p]:null};
   if(modeOn(g,'cartas')){ // cada 3 turnos propios, una carta nueva
     const nf=filled(sh)+1;
@@ -905,7 +964,7 @@ function actRemove(g,p){
   const g2=merge(g,patch);
   if(!alive(g2).length)return null;
   if(allDone(g2)){patch.status='finished';patch.winners=winnersOf(g2);patch.endReason='full'}
-  else if(activeOf(g)===p){patch.roll=0;patch.dice=[];patch.held=NO_HOLD();patch.turn=nextTurn(g2)}
+  else if(activeOf(g)===p){if(+g.xr)patch.xr=0;if(g.x2)patch.x2=0;patch.roll=0;patch.dice=[];patch.held=NO_HOLD();patch.turn=nextTurn(g2)}
   return patch;
 }
 function newGameDoc(g,winners){
@@ -962,7 +1021,7 @@ const Bot=(()=>{
   const diceOf=c=>{const d=[];c.forEach((n,i)=>{for(let j=0;j<n;j++)d.push(i+1)});return d};
   let memoKey='',memo=null;
   const tables=(sheet,opts)=>{
-    const key=JSON.stringify([sheet,opts&&opts.servida,opts&&opts.rr,opts&&opts.blk]);
+    const key=JSON.stringify([sheet,opts&&opts.servida,opts&&opts.rr,opts&&opts.blk,opts&&opts.x2]);
     if(key===memoKey)return memo;
     const V0=new Float64Array(46656),W1=new Float64Array(46656);
     const best=(d,roll)=>{
@@ -2287,9 +2346,9 @@ function modosHTML(o,act){
   return `<div class="modos" role="group" aria-label="Modos de juego">${MODOS.map(m=>{const on=!!(o&&o[m.k]);return `<button class="modo${on?' on':''}" data-act="${act}" data-k="${m.k}" aria-pressed="${on}"><span class="me" aria-hidden="true">${m.e}</span><span class="mt"><b>${m.n}</b><small>${m.t}</small></span><span class="mk" aria-hidden="true"></span></button>`}).join('')}</div>`;
 }
 const MODOS_RULES_HTML=`<h3 class="h3" style="margin-top:16px">Modos de juego</h3>
-<p><b>🃏 Cartas especiales.</b> Cada uno arranca con 2 cartas y gana otra cada 3 turnos (hasta 4). ➕ Tirada extra: tirás una vez más. 🎯 Cambiar un dado: le ponés la cara que quieras a un dado. 🔒 Bloquear: le tapás una casilla a un rival en su próximo turno.</p>
+<p><b>🃏 Cartas especiales.</b> Cada uno arranca con 2 cartas y gana otra cada 3 turnos (hasta 4). ➕ Tirada extra: tirás una vez más. 🎯 Cambiar un dado: le ponés la cara que quieras a un dado. 🔒 Bloquear: le tapás una casilla a un rival en su próximo turno. ✨ Doble puntaje: lo que anotes en ese turno vale el doble. ❄️ Congelar: un rival tiene una tirada menos. 🧲 Robar carta: le sacás una al azar. 🛡️ Escudo: se usa solo y frena la próxima carta que te tiren.</p>
 <p><b>⚡ Relámpago.</b> Tenés 5 segundos para decidir (7 para la primera tirada). Si tardás, tira solo; si ya no quedan tiradas, anota en lo que más conviene.</p>
-<p><b>🎡 Ruleta de la ronda.</b> Antes de cada ronda gira una ruleta que cambia una regla solo por esa ronda: números dobles, cuatro tiradas, solo dos tiradas, full de lujo, escalera premiada o todo servido.</p>
+<p><b>🎡 Ruleta de la ronda.</b> Antes de cada ronda gira una ruleta que cambia una regla solo por esa ronda. Hay ${RULETA.length} y no se repiten en la partida: ${RULETA.map(r=>r.e+' '+r.n).join(', ')}.</p>
 <p><b>⚔️ Duelo.</b> En cada ronda todos reciben los mismos dados: si guardan lo mismo, les sale lo mismo. Gana el que mejor juega.</p>`;
 function modeChipHTML(){
   const g=G;
@@ -2298,6 +2357,8 @@ function modeChipHTML(){
   const r=ruleOf(g);if(r)h+=`<span class="mchip">${r.e} ${esc(r.n)}</span>`;
   if(modeOn(g,'duelo'))h+='<span class="mchip">⚔️ Duelo</span>';
   if(modeOn(g,'rayo'))h+='<span class="mchip">⚡ Relámpago</span>';
+  if(modeOn(g,'cartas')&&g.x2)h+='<span class="mchip">✨ Vale doble</span>';
+  if(modeOn(g,'cartas')&&isFrozen(g,activeOf(g)))h+='<span class="mchip blk">❄️ Una tirada menos</span>';
   const b=blkOf(g,activeOf(g));if(b)h+=`<span class="mchip blk">🔒 ${esc(CAT[b].n)} bloqueada</span>`;
   return h?`<span class="mchips">${h}</span>`:'';
 }
@@ -2320,10 +2381,25 @@ function useCard(c){
   const g=G;if(!g||!canAct())return;
   const p=activeOf(g);
   if(!CARTAS[c]||!((g.cards&&g.cards[p])||[]).includes(c))return;
-  if(!cardOk(g,p,c)){toast(c==='tapa'?'No hay casillas para bloquear.':'Primero tirá los dados.',2200);return}
+  if(!cardOk(g,p,c)){toast(cardWhy(c),2600);return}
   if(c==='mas'){const patch=actCard(g,p,'mas');if(patch){sendPatch(patch);toast('➕ Tirada extra: podés tirar una vez más.',2400)}return}
+  if(c==='doble'){const patch=actCard(g,p,'doble');if(patch){sendPatch(patch);toast('✨ Lo que anotes en este turno vale el doble.',2600)}return}
   if(c==='cara'){ui.cardDie=null;openCara();return}
-  openTapa();
+  if(c==='tapa'){openTapa();return}
+  const ts=cardTargets(g,p,c);
+  if(ts.length===1){playOn(c,ts[0]);return}
+  openModal(CARTAS[c].e+' '+CARTAS[c].n,`<p class="note" style="color:inherit">${CARTAS[c].t} ¿A quién?</p><div class="tcells">${ts.map(q=>`<button class="tcell" data-act="card-on" data-c="${c}" data-q="${esc(q)}">${esc(nameOf(q))}</button>`).join('')}</div>`);
+}
+const cardWhy=c=>c==='tapa'||c==='frio'?'Ahora no hay a quién.':c==='robar'?'Nadie tiene cartas para robar.':'Primero tirá los dados.';
+function playOn(c,q,k){ // carta contra un rival: bloquear, congelar o robar
+  const g=G,p=activeOf(g),patch=canAct()?actCard(g,p,c,{q,k}):null;
+  if(!patch)return;
+  sendPatch(patch);
+  const n=nameOf(q),got=(patch.cards[p]||[]).slice(-1)[0];
+  toast(patch.cev.sh?`🛡️ ${n} tenía un Escudo: frenó tu carta.`
+    :c==='tapa'?`🔒 Le bloqueaste ${CAT[k].n} a ${n}.`
+    :c==='frio'?`❄️ Congelaste a ${n}: tiene una tirada menos.`
+    :`🧲 Le robaste a ${n}: ${CARTAS[got]?CARTAS[got].n:'una carta'}.`,2800);
 }
 function openCara(){
   const g=G;if(!g||!Array.isArray(g.dice)||g.dice.length!==5)return;
@@ -2342,6 +2418,14 @@ function botCard(g,p){
   const hand=(g.cards&&g.cards[p])||[];
   if(!hand.length||g.status!=='playing')return null;
   const roll=g.roll||0;
+  if(roll===0)for(const c of ['frio','robar'])if(hand.includes(c)){
+    const ts=cardTargets(g,p,c).sort((a,b)=>total(sheetOf(g,b))-total(sheetOf(g,a)));
+    if(ts.length)return actCard(g,p,c,{q:ts[0]});
+  }
+  if(roll>=1&&!g.x2&&hand.includes('doble')){
+    const pot=potentials(g.dice,roll,sheetOf(g,p),optsOf(g));
+    if(Object.keys(pot).some(k=>pot[k]>=20))return actCard(g,p,'doble');
+  }
   if(roll===0&&hand.includes('tapa')){
     const ts=tapaTargets(g,p);
     if(ts.length){
@@ -2365,6 +2449,11 @@ function botCard(g,p){
 function cevText(g){
   const e=g.cev,d=e&&CARTAS[e.c];if(!d)return '';
   const who=ui.mode==='online'&&e.p===me.pid?'Usaste':nameOf(e.p)+' usó';
+  const aMi=ui.mode==='online'&&e.q===me.pid;
+  if(e.sh)return aMi?`🛡️ Tu Escudo frenó ${d.n} de ${nameOf(e.p)}`:`🛡️ El Escudo de ${nameOf(e.q)} frenó ${d.n} de ${nameOf(e.p)}`;
+  if(e.c==='frio')return `❄️ ${who} Congelar: ${aMi?'tenés':nameOf(e.q)+' tiene'} una tirada menos`;
+  if(e.c==='robar')return `🧲 ${nameOf(e.p)} ${aMi?'te robó una carta':'le robó una carta a '+nameOf(e.q)}`;
+  if(e.c==='doble')return `✨ ${who} Doble puntaje`;
   if(e.c==='tapa'&&CAT[e.k])return `🔒 ${who} Bloquear: ${ui.mode==='online'&&e.q===me.pid?'te tapó':'le tapó'} ${CAT[e.k].n}${ui.mode==='online'&&e.q===me.pid?'':' a '+nameOf(e.q)}`;
   if(e.c==='cara')return `🎯 ${who} Cambiar un dado`;
   return `➕ ${who} una Tirada extra`;
@@ -2914,6 +3003,7 @@ const Stats=(()=>{
   const save=()=>store.set('stats',JSON.stringify(S));
   function fold(b,e){
     b.p++;if(e.win)b.w++;
+    b.st=e.win?(b.st||0)+1:0;b.bst=Math.max(b.bst||0,b.st);
     if(e.full){b.full++;b.sum+=e.pts||0;if((e.pts||0)>b.best)b.best=e.pts}
     b.gens+=e.gens||0;
     if(e.mode==='online'){b.op++;if(e.win)b.ow++}else{b.bp++;if(e.win)b.bw++}
@@ -2950,11 +3040,14 @@ function statEntry(g){
     const qw=wins.includes(q);
     vs.push({f,r:win&&!qw?'w':(!win&&qw?'l':'t')});
   });
-  return {key:ui.statKey,ts:ui.statTs,mode,pts,win,tie:win&&wins.length>1,full,gens,np:al.length,pos,vs};
+  const e={key:ui.statKey,ts:ui.statTs,mode,pts,win,tie:win&&wins.length>1,full,gens,np:al.length,pos,vs};
+  if(full){e.sh={};CATS.forEach(c=>{if(sh[c.k]!==undefined)e.sh[c.k]=sh[c.k]})}
+  return e;
 }
 // Se anota al terminar la partida que se vio terminar en este celular; si después se tacha un repetido, se corrige.
 function syncStats(){
   if(!G||G.status!=='finished'||!ui.statKey||ui.statN!==G.n)return;
+  try{Hist.put(histEntry(G))}catch(e){}
   const e=statEntry(G);
   if(!e)return;
   const sig=JSON.stringify(e);
@@ -2993,7 +3086,7 @@ function awardFor(g,e){
     victoria:e.win,
     generala:sh.gen>0||servWin,
     doble:sh.gdo>0,
-    servida:servWin||sh.esc===25||sh.ful===35||sh.pok===45||sh.gen===60,
+    servida:servWin||(!modeOn(g,'ruleta')&&(sh.esc===25||sh.ful===35||sh.pok===45||sh.gen===60)),
     p150:e.full&&e.pts>=150,
     p200:e.full&&e.pts>=200,
     limpia:e.full&&CATS.every(c=>sh[c.k]>0),
@@ -3014,12 +3107,60 @@ function medalsHTML(){
   const have=loadMedals(),n=MEDALS.filter(m=>have[m.k]).length;
   return `<h3>Logros (${n} de ${MEDALS.length})</h3><div class="medals" id="medals">${MEDALS.map(m=>`<div class="medal${have[m.k]?'':' off'}"><i aria-hidden="true">${m.e}</i><div><b>${m.n}</b><span>${have[m.k]?'Conseguido':m.d}</span></div></div>`).join('')}</div>`;
 }
+// Historial: las últimas partidas terminadas en este celular, con la planilla completa.
+const HIST_MAX=40;
+const Hist={
+  all(){try{const a=JSON.parse(store.get('hist')||'[]');return Array.isArray(a)?a.filter(isObj):[]}catch(e){return []}},
+  put(e){
+    if(!e)return;
+    const sig=JSON.stringify(e);if(sig===ui.histSig)return;ui.histSig=sig;
+    const a=Hist.all(),i=a.findIndex(x=>x.key===e.key);
+    if(i>=0)a[i]=e;else a.push(e);
+    store.set('hist',JSON.stringify(a.slice(-HIST_MAX)));
+  }
+};
+function histEntry(g){
+  if(g.tut)return null;
+  return {key:ui.statKey,ts:ui.statTs,mode:g.anot?'anot':ui.mode,serv:g.endReason==='servida'?1:0,mo:MODOS.filter(m=>modeOn(g,m.k)).map(m=>m.k),
+    ps:g.order.map(p=>({n:nameOf(p),t:pointsOf(g,p),w:winnersNow(g).includes(p)?1:0,g:isGone(g,p)?1:0,s:Object.assign({},sheetOf(g,p)),x:CATS.filter(c=>isCut(g,p,c.k)).map(c=>c.k)}))};
+}
+const histDate=ts=>{try{return new Date(ts).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}};
+const histWho=e=>{const w=e.ps.filter(p=>p.w).map(p=>p.n);return w.length>1?'Empate: '+w.join(' y '):w.length?'Ganó '+w[0]:'Terminada'};
+const histKind=e=>e.mode==='anot'?'Anotador':e.mode==='online'?'Online':'En este celular';
+function openHist(){
+  const a=Hist.all().reverse();
+  openModal('Historial',`<p class="note" style="color:inherit">Las últimas ${HIST_MAX} partidas terminadas en este celular. Tocá una para ver la planilla.</p>`
+    +(a.length?`<ul class="histl">${a.map(e=>`<li><button data-act="hist-open" data-k="${esc(e.key)}"><b>${esc(histWho(e))}${e.serv?' con generala servida':''}</b><span>${e.ps.map(p=>`${esc(p.n)} ${p.t}`).join(' · ')}</span><span>${esc(histDate(e.ts))} · ${histKind(e)}${e.mo&&e.mo.length?' · '+MODOS.filter(m=>e.mo.includes(m.k)).map(m=>m.e).join(' '):''}</span></button></li>`).join('')}</ul>`:'<p class="note" style="color:inherit;margin-top:10px"><b>Todavía no hay partidas guardadas.</b> Desde ahora se guardan solas al terminar.</p>')
+    +'<button class="btn ghost-dark small" style="margin-top:14px;width:100%" data-act="stats">Volver a Récords</button>');
+}
+function openHistGame(k){
+  const e=Hist.all().find(x=>x.key===k);if(!e)return;
+  const cell=(p,c)=>{const v=p.s[c.k];if(v===undefined)return '';if(v===0)return '–';return p.x&&p.x.includes(c.k)?`<s>${+v}</s>`:+v};
+  const mo=MODOS.filter(m=>(e.mo||[]).includes(m.k));
+  openModal(histWho(e),`<p class="note" style="color:inherit">${esc(histDate(e.ts))} · ${histKind(e)}${e.serv?' · Terminó con generala servida':''}${mo.length?'<br>'+mo.map(m=>m.e+' '+m.n).join(' · '):''}</p>
+    <div class="htabw"><table class="htab"><thead><tr><th scope="col">Casilla</th>${e.ps.map(p=>`<th scope="col">${p.w?'👑 ':''}${esc(p.n)}</th>`).join('')}</tr></thead><tbody>${CATS.map(c=>`<tr><th scope="row">${esc(c.n)}</th>${e.ps.map(p=>`<td>${cell(p,c)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th>${e.ps.map(p=>`<td>${+p.t}</td>`).join('')}</tr></tfoot></table></div>
+    <button class="btn ghost-dark small" style="width:100%" data-act="hist">Volver al historial</button>`);
+}
+function chartHTML(){ // tus últimos puntajes, de la partida más vieja a la más nueva
+  const a=Stats.log().filter(e=>e.full).slice(-15);
+  if(a.length<2)return '';
+  const W=320,H=128,top=16,bot=112,max=Math.max(...a.map(e=>e.pts),1),avg=Math.round(a.reduce((s,e)=>s+e.pts,0)/a.length);
+  const st=W/a.length,bw=Math.min(30,st-3),y=v=>bot-(bot-top)*v/max;
+  const bars=a.map((e,i)=>{const x=i*st+(st-bw)/2;return `<rect x="${x.toFixed(1)}" y="${y(e.pts).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,bot-y(e.pts)).toFixed(1)}" rx="3" fill="${e.win?'#b97a10':'#93a0b4'}"/><text x="${(x+bw/2).toFixed(1)}" y="${(y(e.pts)-4).toFixed(1)}" text-anchor="middle">${e.pts}</text>`}).join('');
+  return `<h3>Tus últimos puntajes</h3><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puntajes de tus últimas ${a.length} partidas: ${a.map(e=>e.pts).join(', ')}">${bars}<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="rgba(26,26,31,.3)"/><text x="0" y="${H-3}">Más vieja</text><text x="${W}" y="${H-3}" text-anchor="end">Más nueva</text></svg><div class="chleg"><span><i style="background:#b97a10"></i>Ganada</span><span><i style="background:#93a0b4"></i>No ganada</span><span>Promedio ${avg}</span></div>`;
+}
+const CAT_TOP={n1:5,n2:10,n3:15,n4:20,n5:25,n6:30,esc:25,ful:35,pok:45,gen:50,gdo:100};
+function catAvgHTML(){
+  const a=Stats.log().filter(e=>isObj(e.sh));
+  if(a.length<2)return '';
+  return `<h3>Promedio por casilla</h3><p class="fsub">De tus últimas ${a.length} partidas.</p><ul class="catavg">${CATS.map(c=>{const v=a.reduce((s,e)=>s+(e.sh[c.k]||0),0)/a.length;return `<li><span>${esc(c.n)}</span><span class="tr"><i style="width:${Math.min(100,100*v/CAT_TOP[c.k]).toFixed(0)}%"></i></span><em>${v.toFixed(1).replace('.',',')}</em></li>`}).join('')}</ul>`;
+}
 function statsHTML(){
   const s=Stats.summary();
   if(!s.p)return '<p class="fsub">Todavía no hay partidas anotadas. Cuentan las partidas online y las que jugás vos contra la compu, desde ahora.</p>'+medalsHTML();
   const pct=Math.round(100*s.w/s.p),avg=s.full?Math.round(s.sum/s.full):0;
   const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-  let h=`<div class="statgrid">${tile(s.p,'Partidas')}${tile(s.w,'Ganadas')}${tile(pct+'%','De victorias')}${tile(s.best,'Mejor puntaje')}${tile(avg,'Promedio')}${tile(s.gens,'Generalas')}</div>`;
+  let h=`<div class="statgrid">${tile(s.p,'Partidas')}${tile(s.w,'Ganadas')}${tile(pct+'%','De victorias')}${tile(s.best,'Mejor puntaje')}${tile(avg,'Promedio')}${tile(s.gens,'Generalas')}${tile(s.st||0,'Racha actual')}${tile(s.bst||0,'Mejor racha')}</div>`+chartHTML()+catAvgHTML();
   const rows=[];
   if(s.op)rows.push(`<li><b>Online</b><span>${s.ow} ganada${s.ow===1?'':'s'} de ${s.op}</span></li>`);
   if(s.bp)rows.push(`<li><b>Contra la compu</b><span>${s.bw} ganada${s.bw===1?'':'s'} de ${s.bp}</span></li>`);
@@ -3042,10 +3183,10 @@ function statsHTML(){
   return h;
 }
 function openStats(){
-  openModal('Récords',`<div class="stats"><p class="fsub">Se guardan solo en este celular.</p><div id="statsBody">${statsHTML()}</div></div>`);
+  openModal('Récords',`<div class="stats"><p class="fsub">Se guardan solo en este celular.</p><button class="btn ghost-dark small histbtn" data-act="hist">📜 Historial de partidas</button><div id="statsBody">${statsHTML()}</div></div>`);
 }
 function askResetStats(){
-  confirmModal('¿Borrar tus récords?','Se borran las partidas anotadas y los logros de este celular. No se puede deshacer.','Borrar',()=>{Stats.reset();store.del('logros');toast('Récords borrados.')},true);
+  confirmModal('¿Borrar tus récords?','Se borran las partidas anotadas, el historial y los logros de este celular. No se puede deshacer.','Borrar',()=>{Stats.reset();store.del('hist');store.del('logros');toast('Récords borrados.')},true);
 }
 // Detalle de un jugador: se abre tocando su nombre en la planilla.
 function openPlayer(p){
@@ -3717,10 +3858,11 @@ const ACT={
     ui.selected=null;sendPatch(patch);toast('🎯 Listo: cambiaste el dado.',2000);
   },
   'card-tapa'(el){
-    const p=activeOf(G),q=el.dataset.q,k=el.dataset.k,patch=canAct()?actCard(G,p,'tapa',{q,k}):null;
-    closeModal();if(!patch)return;
-    sendPatch(patch);toast(`🔒 Le bloqueaste ${CAT[k].n} a ${nameOf(q)}.`,2600);
+    const q=el.dataset.q,k=el.dataset.k;closeModal();playOn('tapa',q,k);
   },
+  'card-on'(el){const c=el.dataset.c,q=el.dataset.q;closeModal();playOn(c,q)},
+  hist(){openHist()},
+  'hist-open'(el){openHistGame(el.dataset.k)},
   'start-local'(){startLocal()},
   'resume-local'(){resumeLocal()},
   opt(el){if(G&&G.status==='lobby'&&G.hostId===me.pid)sendPatch({opts:{servida:el.dataset.v}})},
@@ -3859,7 +4001,7 @@ if(hot&&typeof hot.ready==='function')hot.ready(start);
 else start((hot&&hot.data)||{});
 
 // ganchos para pruebas
-window.__G={MODOS,RULETA,CARTAS,ruleOf,maxRolls,optsOf,actCard,cardOk,tapaTargets,blkOf,dieFor,botCard,modeInit,potentials,actRoll,actScore,spinRuleta,anotOptions,AVATARS,fiesta,bestPick,drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
+window.__G={Hist,histEntry,chartHTML,catAvgHTML,cardTargets,isFrozen,MODOS,RULETA,CARTAS,ruleOf,maxRolls,optsOf,actCard,cardOk,tapaTargets,blkOf,dieFor,botCard,modeInit,potentials,actRoll,actScore,spinRuleta,anotOptions,AVATARS,fiesta,bestPick,drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
   state:()=>({G,me:{pid:me.pid,name:me.name},screen:ui.screen,mode:ui.mode,selected:ui.selected,spectator:ui.spectator,net:{status:Net.status,code:Net.code,canWrite:Net.canWrite,players:Net.players,cuts:Net.cuts,reacts:Net.reacts},
     friends:{fid:Fr.fid,list:Fr.friends.map(f=>({id:f.id,name:f.name})),hellos:Fr.hellos.slice(),invited:Object.assign({},Fr.invited),
       notices:Fr.notices.map(n=>({kind:n.kind,from:n.from,name:n.name,room:n.room||null})),inbox:Object.keys(Net.inbox)}})};

@@ -44,3 +44,9 @@ Al armar la partida (en este celular o en la sala online, lo elige el anfitrión
 - ⚡ **Relámpago**: 5 segundos para decidir (7 en la primera tirada). Si tardás, tira solo; si no quedan tiradas, anota en lo que más conviene.
 - 🎡 **Ruleta de la ronda**: antes de cada ronda una ruleta cambia una regla: números dobles, cuatro tiradas, solo dos tiradas, full de lujo, escalera premiada o todo servido.
 - ⚔️ **Duelo**: en cada ronda todos reciben los mismos dados.
+
+### Más cartas, más ruleta e historial
+
+- Cartas nuevas: ✨ Doble puntaje, ❄️ Congelar (una tirada menos), 🧲 Robar carta y 🛡️ Escudo (se usa solo y frena la próxima carta en contra).
+- La ruleta tiene 11 reglas y no se repiten en una misma partida. Nuevas: generala de oro (80), los chicos al poder (1, 2 y 3 triple), póker de lujo (+20), regalo de 5 y escalera corta.
+- Récords: historial de las últimas 40 partidas con su planilla, rachas, gráfico de puntajes y promedio por casilla. Se guarda solo en el celular.
