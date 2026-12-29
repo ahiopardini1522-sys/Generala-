@@ -50,3 +50,9 @@ Al armar la partida (en este celular o en la sala online, lo elige el anfitrión
 - Cartas nuevas: ✨ Doble puntaje, ❄️ Congelar (una tirada menos), 🧲 Robar carta y 🛡️ Escudo (se usa solo y frena la próxima carta en contra).
 - La ruleta tiene 11 reglas y no se repiten en una misma partida. Nuevas: generala de oro (80), los chicos al poder (1, 2 y 3 triple), póker de lujo (+20), regalo de 5 y escalera corta.
 - Récords: historial de las últimas 40 partidas con su planilla, rachas, gráfico de puntajes y promedio por casilla. Se guarda solo en el celular.
+
+### Invitaciones
+
+- En la sala: WhatsApp, código QR, copiar enlace y más opciones para compartir. Tocando el código, se copia.
+- El enlace (`?de=NOMBRE#sala-CÓDIGO`) abre una pantalla de invitación con un solo botón para entrar.
+- "Invitar a todos" los amigos, y respuesta "ahora no puede" visible para quien invitó.

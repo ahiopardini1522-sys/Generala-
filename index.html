@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10262b">
 <meta name="description" content="La Generala para jugar con amigos, online o en un mismo celular.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="¡Vamos a jugar a la Generala!">
+<meta property="og:description" content="Tocá para entrar a la sala y jugar desde tu celular. Gratis y sin cuenta.">
+<meta property="og:url" content="https://ahiopardini1522-sys.github.io/Generala-/">
+<meta property="og:image" content="https://ahiopardini1522-sys.github.io/Generala-/icons/invitacion.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -309,6 +317,21 @@ h1,h2,h3{text-wrap:balance;font-weight:400}
 @keyframes rfloat{0%{opacity:0;transform:translate(-50%,26px) scale(.4)}10%{opacity:1;transform:translate(-50%,0) scale(1.2)}18%{transform:translate(-50%,-8px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190px) scale(1)}}
 
 /* ---------- amigos e invitaciones ---------- */
+.home.invited .hero,.home.invited .stack,.home.invited .friends,.home.invited .hlinks,.home.invited .notices,.home.invited .installbox,.home.invited .nivbtn{display:none}
+.invbox{padding:20px 18px;border-radius:22px;text-align:center;background:linear-gradient(170deg,rgba(232,182,76,.2),rgba(0,0,0,.22));border:1.5px solid rgba(232,182,76,.55)}
+.invbox .ie{font-size:42px;line-height:1.1}
+.invbox h2{font-family:var(--font-display);font-size:25px;line-height:1.2;color:#f6ecd2;margin:6px 0 4px;overflow-wrap:anywhere}
+.invbox p{font-size:16px;color:rgba(243,235,214,.82)}
+.invgo{display:grid;gap:10px}
+.invgo .btn{width:100%}
+.share4{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.share4 .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;padding-left:8px;padding-right:8px}
+.share4 .wa{background:linear-gradient(180deg,#2fd16c,#1fae55);color:#06280f;box-shadow:0 3px 0 #127a39}
+.home.invited #connNote{display:none}
+button.code{justify-content:center;background:none;border:0;padding:0;font:inherit;width:100%;cursor:pointer}
+.qrbox{display:grid;justify-items:center;gap:10px;text-align:center}
+.qrbox svg{width:min(74vw,290px);height:auto;background:#fff;border-radius:14px}
+.qrbox b{font-family:var(--font-display);font-size:28px;letter-spacing:.16em;color:var(--tinta)}
 .notices,.friends,#lobbyFriends{display:flex;flex-direction:column;gap:8px}
 .notices:empty,.friends:empty,#lobbyFriends:empty{display:none}
 .notices{gap:10px}
@@ -1478,10 +1501,12 @@ function mountHome(){
       <h1 class="logo">Generala</h1>
     </header>
     <div class="hero" id="hero">${hero.vals.map(v=>`<button class="die" data-act="hero" data-v="${v}" aria-label="Dado de ejemplo. Tocá para tirar.">${DIE_INNER}</button>`).join('')}</div>
+    <div id="invBox"></div>
     <div class="field">
       <label for="nameInput">Tu nombre</label>
       <div class="namerow"><button class="avbtn" id="myAv" data-act="pick-av" data-t="me" aria-label="Elegir tu avatar">${myAv()||'🙂'}</button><input class="input" id="nameInput" maxlength="12" autocomplete="nickname" placeholder="Cómo te llaman" value="${esc(ui.name)}"></div>
     </div>
+    <div id="invGo"></div>
     <div class="stack">
       ${saved?`<button class="btn resume" data-act="resume-local">${ICON.play} Seguir la partida de este celular</button>`:''}
       <section class="card" aria-labelledby="onlineT">
@@ -1506,6 +1531,7 @@ function mountHome(){
   </section>`;
   const m=/^#sala-([A-Za-z0-9]{4})$/.exec(location.hash||'');
   if(m)$('#codeInput').value=m[1].toUpperCase();
+  renderInv();
 }
 function updateHome(){
   const note=$('#connNote');if(!note)return;
@@ -1599,9 +1625,9 @@ function mountLobby(){
     <div class="topline"><button class="btn small ghost" data-act="leave">${ICON.back} Salir</button></div>
     <div class="codeblock">
       <p class="kicker">Código de la sala</p>
-      <div class="code" id="codeBig" aria-label="Código de la sala"></div>
-      <div class="row2"><button class="btn small primary" data-act="share">Compartir invitación</button><button class="btn small" data-act="copy">${ICON.copy} Copiar código</button></div>
-      <p class="note">Mandales la invitación por WhatsApp: abren el link, escriben su nombre y tocan “Unirme”.</p>
+      <button class="code" id="codeBig" data-act="copy" aria-label="Copiar el código de la sala"></button>
+      <div class="share4"><a class="btn small wa" id="waLink" href="https://wa.me/?text=${encodeURIComponent(inviteText()+'\n'+roomLink(true))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn small" data-act="show-qr">Mostrar QR</button><button class="btn small" data-act="copy-link">${ICON.copy} Copiar enlace</button><button class="btn small" data-act="share">Más opciones</button></div>
+      <p class="note">Con el enlace o el QR entran directo. Si prefieren, tocá el código de arriba para copiarlo.</p>
     </div>
     <div><h2 class="h2">Jugadores <span id="plCount"></span></h2><ul class="plist" id="plList"></ul></div>
     <div id="lobbyFriends"></div>
@@ -3354,6 +3380,10 @@ function processInbox(quiet){
       if(now-ts>INVITE_TTL||(Net.code&&Net.code===room)){dropMail(id);return}
       if(!isFriend(from))return;
       list.push({key:'i'+from+room+ts,kind:'invite',id,from,name:friendName(from)||cleanFriendName(d.name)||'Un amigo',room,ts});
+    }else if(d.k==='no'&&id===from+'r'){ // un amigo contestó que ahora no puede
+      dropMail(id);
+      const i=Fr.invited[from];
+      if(isFriend(from)&&i&&i.room===String(d.room||'')&&!i.no&&ts>=i.ts-120000){i.no=true;toast(`${friendName(from)} dice que ahora no puede.`,3600)}
     }else if(d.k==='hello'&&id===from+'h'){
       if(isFriend(from)||now-ts>HELLO_TTL){dropMail(id);return}
       list.push({key:'h'+from+ts,kind:'hello',id,from,name:cleanFriendName(d.name)||'Alguien',ts});
@@ -3390,7 +3420,18 @@ function clearNotice(n){
   dropMail(n.id);
   refreshFriendUIs();
 }
-function dismissNotice(key){const n=Fr.notices.find(x=>x.key===key);if(n)clearNotice(n)}
+function dismissNotice(key){
+  const n=Fr.notices.find(x=>x.key===key);if(!n)return;
+  const fid=myFid();
+  if(n.kind==='invite'&&fid&&canMail())Net.db.doc(`mail/${n.from}/in/${fid}r`).set({k:'no',from:fid,room:n.room,ts:Date.now()}).catch(()=>{});
+  clearNotice(n);
+}
+async function inviteAll(){
+  const inRoom=new Set(Net.players.map(p=>p.fid).filter(Boolean));
+  const l=Fr.friends.filter(f=>!inRoom.has(f.id)&&!(Fr.invited[f.id]&&Fr.invited[f.id].room===Net.code));
+  let n=0;for(const f of l)if(await sendInvite(f.id,true))n++;
+  toast(n?`Invitaste a ${n} ${n===1?'amigo':'amigos'}. Les aparece al abrir la app.`:'No se pudo invitar. Probá de nuevo.',3600);
+}
 async function acceptInvite(key){
   const n=Fr.notices.find(x=>x.key===key);
   if(!n||ui.busy)return;
@@ -3405,20 +3446,22 @@ function acceptHello(key){
   clearNotice(n);
   if(r==='ok')toast(`${n.name} quedó en tu lista de amigos.`,3200);
 }
-async function sendInvite(id){
+async function sendInvite(id,quiet){
   if(!isFriend(id)||!Net.code||!canMail()||Fr.inviting[id])return;
   if(Date.now()-(Fr.sentAt[id]||0)<4000)return;
   const fid=myFid(),nick=myNick();
   if(!fid||!nick)return;
   const room=Net.code,ref=Net.db.doc(`mail/${id}/in/${fid}i`);
+  let ok=false;
   Fr.inviting[id]=true;refreshFriendUIs();
   try{
     await ref.set({k:'invite',from:fid,name:nick,room,ts:Date.now()});
     Fr.sentAt[id]=Date.now();
-    if(Net.code===room){Fr.invited[id]={room,ts:Date.now()};toast(`Invitaste a ${friendName(id)}. Le aparece cuando abra la app.`,3600)}
+    if(Net.code===room){ok=true;Fr.invited[id]={room,ts:Date.now()};if(!quiet)toast(`Invitaste a ${friendName(id)}. Le aparece cuando abra la app.`,3600)}
     else ref.delete().catch(()=>{});
-  }catch(e){toast('No se pudo enviar la invitación. Probá de nuevo.',3600)}
+  }catch(e){if(!quiet)toast('No se pudo enviar la invitación. Probá de nuevo.',3600)}
   Fr.inviting[id]=false;refreshFriendUIs();
+  return ok;
 }
 // Al salir de la sala o empezar la partida, las invitaciones que quedaron sin responder se borran.
 function retractInvites(){
@@ -3464,13 +3507,14 @@ function lobbyFriendsHTML(){
   if(!Fr.friends.length)return '<button class="btn small ghost" data-act="friends">+ Agregar un amigo</button>';
   const ps=Net.players,full=ps.length>=MAX_PLAYERS,inRoom=new Set(ps.map(p=>p.fid).filter(Boolean));
   const out=Fr.friends.filter(f=>!inRoom.has(f.id));
-  if(!out.length)return '';
+  if(!out.length)return '<button class="btn small ghost" data-act="friends">+ Agregar otro amigo</button>';
   const ok=canMail()&&!!myFid();
-  return `<h2 class="h2">Invitar amigos</h2><ul class="flist">${out.map(f=>{
+  const pend=out.filter(f=>!(Fr.invited[f.id]&&Fr.invited[f.id].room===Net.code)).length;
+  return `<h2 class="h2">Invitar amigos</h2>${ok&&!full&&pend>1?'<button class="btn small primary" style="width:100%;margin-bottom:10px" data-act="invite-all">Invitar a todos</button>':''}<ul class="flist">${out.map(f=>{
     const sent=!!Fr.invited[f.id]&&Fr.invited[f.id].room===Net.code,busy=!!Fr.inviting[f.id];
-    const right=`${sent&&!busy?'<span class="st">Invitado</span>':''}<button class="btn small${sent?'':' primary'}" data-act="invite-friend" data-f="${f.id}"${ok&&!full&&!busy?'':' disabled'}>${busy?'Enviando…':sent?'Reenviar':'Invitar'}</button>`;
+    const right=`${sent&&!busy?`<span class="st">${Fr.invited[f.id].no?'No puede':'Invitado'}</span>`:''}<button class="btn small${sent?'':' primary'}" data-act="invite-friend" data-f="${f.id}"${ok&&!full&&!busy?'':' disabled'}>${busy?'Enviando…':sent?'Reenviar':'Invitar'}</button>`;
     return `<li style="--pc:${COLORS[Fr.friends.indexOf(f)%6]}"><i class="dot"></i><span class="pn">${esc(f.name)}</span>${right}</li>`;
-  }).join('')}</ul><p class="note">${full?'La sala está llena.':'Le aparece cuando abra la app. También podés pasarle el código.'}</p>`;
+  }).join('')}</ul><p class="note">${full?'La sala está llena.':'Le aparece cuando abra la app. También podés pasarle el código.'}</p><button class="btn small ghost" style="margin-top:8px" data-act="friends">+ Agregar otro amigo</button>`;
 }
 function refreshFriendUIs(){
   if(ui.mounted===ui.screen){
@@ -3633,7 +3677,7 @@ async function initNet(roomHint){
 function netWake(){if(Net.status==='offline'&&ui.screen==='home'&&!document.hidden){Net.status='connecting';render();initNet()}}
 window.addEventListener('online',netWake);document.addEventListener('visibilitychange',netWake);
 async function autoRejoin(hint){
-  if(ui.mode==='local'||Net.code)return;
+  if(ui.mode==='local'||Net.code||ui.inv)return;   // vino por una invitación: decide la persona
   const code=String(hint||store.get('room')||'').toUpperCase();
   const name=(ui.name||'').trim();
   if(!/^[A-Z0-9]{4}$/.test(code)||!name)return;
@@ -3688,10 +3732,34 @@ function makeWriter(ref){
   const push=(type,data)=>new Promise((res,rej)=>{q.push({type,data,ws:[{res,rej}]});pump()});
   return {update:d=>push('update',d),set:d=>push('set',d)};
 }
+// Enlace de invitación: ?de=NOMBRE#sala-CÓDIGO. Abre una pantalla con un solo botón para entrar.
+function readInv(){
+  const m=/^#sala-([A-Za-z0-9]{4})$/.exec(location.hash||'');
+  if(!m)return;
+  const room=m[1].toUpperCase();
+  if(room===Net.code||(!Net.code&&store.get('room')===room))return;   // es la sala en la que ya estaba
+  let de='';try{de=cleanFriendName(new URLSearchParams(location.search).get('de')||'')}catch(e){}
+  ui.inv={room,de};
+  if(ui.screen==='home')renderInv();
+  else toast(`Te invitaron a la sala ${room}. Cuando salgas de esta partida, la ves en el inicio.`,4200);
+}
+function renderInv(){
+  const h=$('.home'),v=ui.inv,a=$('#invBox'),b=$('#invGo');if(!h||!a||!b)return;
+  h.classList.toggle('invited',!!v);
+  a.innerHTML=v?`<div class="invbox"><div class="ie" aria-hidden="true">🎲</div><h2>${v.de?esc(v.de)+' te invita a jugar':'Te invitaron a jugar'}</h2><p>Sala <b>${esc(v.room)}</b>. ${ui.name?'Entrás como '+esc(ui.name)+'.':'Escribí tu nombre y entrá.'}</p></div>`:'';
+  b.innerHTML=v?'<div class="invgo"><button class="btn primary" data-act="inv-go">Entrar a la sala</button><button class="btn ghost" data-act="inv-no">Ahora no</button></div>':'';
+}
+function invClose(){ui.inv=null;try{history.replaceState(null,'',location.pathname)}catch(e){clearHash()}renderInv()}
+async function invGo(){
+  const v=ui.inv;if(!v)return;
+  const r=await joinRoom(v.room);
+  if(r==='gone'&&ui.inv===v)invClose();
+}
 function setHash(code){try{location.hash='sala-'+code}catch(e){}}
 function clearHash(){try{if(/^#sala-/.test(location.hash))location.hash=''}catch(e){}}
 function subscribe(code){
   unsubscribe();
+  if(ui.inv){ui.inv=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}
   Net.code=code;Net.players=[];Net.playersSeen=false;G=null;ui.mode='online';
   Net.gref=Net.db.doc('games/'+code);
   Net.writer=makeWriter(Net.gref);
@@ -3844,8 +3912,7 @@ function startOnline(){
 }
 async function shareRoom(){
   const code=Net.code||'';
-  const url=location.origin+location.pathname+'#sala-'+code;
-  const text='Jugá a la Generala conmigo. Código de la sala: '+code;
+  const url=roomLink(true),text=inviteText();
   try{
     if(navigator.share){await navigator.share({title:'Generala',text,url});return}
     await navigator.clipboard.writeText(text+'\n'+url);toast('Invitación copiada. Pegala en un chat.');
@@ -3853,6 +3920,56 @@ async function shareRoom(){
     if(e&&e.name==='AbortError')return;
     toast('No se pudo compartir. El código es '+code+'.');
   }
+}
+const LINK_BASE=()=>window.__gnrl?location.origin+location.pathname:'';
+function roomLink(de){const n=de?cleanFriendName(me.name||''):'';return LINK_BASE()+(n?'?de='+encodeURIComponent(n):'')+'#sala-'+(Net.code||'')}
+const inviteText=()=>`${me.name?me.name+' te invita':'Te invito'} a jugar a la Generala 🎲 Tocá el enlace y entrás a la sala ${Net.code||''}:`;
+async function copyLink(){
+  try{await navigator.clipboard.writeText(roomLink(true));toast('Enlace copiado. Pegalo en un chat.')}
+  catch(e){toast('No se pudo copiar. El código es '+(Net.code||'')+'.')}
+}
+function openQR(){
+  openModal('Entrar con la cámara',`<div class="qrbox">${qrSVG(roomLink(false))}<b>${esc(Net.code||'')}</b><p class="note" style="color:inherit">Tu amigo apunta con la cámara del celular, toca el enlace que aparece y entra a la sala.</p></div>`);
+}
+// Código QR propio (sin internet): modo byte, corrección L, versiones 1 a 5.
+function qrMatrix(text){
+  const b=[...new TextEncoder().encode(text)],D=[19,34,55,80,108],E=[7,10,15,20,26];
+  const v=D.findIndex(d=>b.length+2<=d);if(v<0)return null;
+  const nd=D[v],ne=E[v],N=21+4*v,bits=[];
+  const put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>i&1)};
+  put(4,4);put(b.length,8);b.forEach(x=>put(x,8));put(0,Math.min(4,nd*8-bits.length));while(bits.length%8)bits.push(0);
+  const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));
+  for(let p=0xEC;cw.length<nd;p^=0xEC^0x11)cw.push(p);
+  const ex=[],lg=[];for(let i=0,x=1;i<255;i++){ex[i]=x;lg[x]=i;x<<=1;if(x>255)x^=285}
+  const mul=(a,c)=>a&&c?ex[(lg[a]+lg[c])%255]:0;
+  let g=[1];for(let i=0;i<ne;i++){const r=Array(g.length+1).fill(0);g.forEach((c,j)=>{r[j]^=c;r[j+1]^=mul(c,ex[i])});g=r}
+  const rem=cw.concat(Array(ne).fill(0));
+  for(let i=0;i<nd;i++){const c=rem[i];if(c)g.forEach((q,j)=>{rem[i+j]^=mul(q,c)})}
+  const all=cw.concat(rem.slice(nd)),stream=[];all.forEach(x=>{for(let i=7;i>=0;i--)stream.push(x>>i&1)});
+  const M=Array.from({length:N},()=>Array(N).fill(null)),set=(r,c,x)=>{if(r>=0&&c>=0&&r<N&&c<N)M[r][c]=x};
+  [[0,0],[0,N-7],[N-7,0]].forEach(([R,C])=>{for(let r=-1;r<8;r++)for(let c=-1;c<8;c++){const e=Math.max(Math.abs(r-3),Math.abs(c-3));set(R+r,C+c,e===4||e===2?0:1)}});
+  if(v>0){const a=N-7;for(let r=-2;r<3;r++)for(let c=-2;c<3;c++)set(a+r,a+c,Math.max(Math.abs(r),Math.abs(c))===1?0:1)}
+  for(let i=8;i<N-8;i++){M[6][i]=M[i][6]=i%2?0:1}
+  const fmt=(m,k)=>{let d=(1<<3|k),x=d<<10;for(let i=14;i>=10;i--)if(x>>i&1)x^=0x537<<(i-10);const f=(d<<10|x)^0x5412,t=i=>f>>i&1;
+    for(let i=0;i<6;i++)m[i][8]=t(i);m[7][8]=t(6);m[8][8]=t(7);m[8][7]=t(8);for(let i=9;i<15;i++)m[8][14-i]=t(i);
+    for(let i=0;i<8;i++)m[8][N-1-i]=t(i);for(let i=8;i<15;i++)m[N-15+i][8]=t(i);m[N-8][8]=1};
+  fmt(M,0);
+  const free=M.map(r=>r.map(x=>x===null));let n=0;
+  for(let c=N-1,up=true;c>0;c-=2,up=!up){if(c===6)c--;for(let i=0;i<N;i++){const r=up?N-1-i:i;for(const k of [c,c-1])if(free[r][k])M[r][k]=stream[n]===undefined?0:stream[n],n++}}
+  const F=[(r,c)=>(r+c)%2,(r)=>r%2,(r,c)=>c%3,(r,c)=>(r+c)%3,(r,c)=>((r>>1)+Math.floor(c/3))%2,(r,c)=>r*c%2+r*c%3,(r,c)=>(r*c%2+r*c%3)%2,(r,c)=>((r+c)%2+r*c%3)%2];
+  let best=null,bp=1e9;
+  F.forEach((f,k)=>{
+    const m=M.map((row,r)=>row.map((x,c)=>free[r][c]&&f(r,c)===0?x^1:x));fmt(m,k);
+    let p=0;for(let a=0;a<N;a++)for(const ln of [m[a],m.map(r=>r[a])]){let run=1;for(let i=1;i<=N;i++){if(i<N&&ln[i]===ln[i-1])run++;else{if(run>=5)p+=run-2;run=1}}}
+    for(let r=1;r<N;r++)for(let c=1;c<N;c++)if(m[r][c]===m[r-1][c]&&m[r][c]===m[r][c-1]&&m[r][c]===m[r-1][c-1])p+=3;
+    if(p<bp){bp=p;best=m}
+  });
+  return best;
+}
+function qrSVG(text){
+  const m=qrMatrix(text);if(!m)return '';
+  const N=m.length+8;let d='';m.forEach((r,y)=>r.forEach((x,c)=>{if(x)d+=`M${c+4} ${y+4}h1v1h-1z`}));
+  return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" role="img" aria-label="Código QR para entrar a la sala"><rect width="${N}" height="${N}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 async function copyCode(){
   try{await navigator.clipboard.writeText(Net.code||'');toast('Código copiado.')}
@@ -3922,6 +4039,11 @@ const ACT={
     if(Net.code){if(G&&G.status==='lobby')sendInvite(el.dataset.f)}
     else createRoom({invite:el.dataset.f});
   },
+  'invite-all'(){inviteAll()},
+  'inv-go'(){invGo()},
+  'inv-no'(){invClose()},
+  'show-qr'(){openQR()},
+  'copy-link'(){copyLink()},
   'accept-invite'(el){acceptInvite(el.dataset.k)},
   'accept-hello'(el){acceptHello(el.dataset.k)},
   'dismiss-notice'(el){dismissNotice(el.dataset.k)},
@@ -4011,7 +4133,9 @@ window.addEventListener('hashchange',()=>{
   const m=/^#sala-([A-Za-z0-9]{4})$/.exec(location.hash||'');
   const c=$('#codeInput');
   if(m&&c&&ui.screen==='home')c.value=m[1].toUpperCase();
+  readInv();
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&ui.inv&&e.target&&e.target.id==='nameInput'){e.preventDefault();invGo()}});
 
 /* ================= arranque ================= */
 function start(data){
@@ -4023,6 +4147,7 @@ function start(data){
     ui.mode='local';setGame(data.local);
   }else render();
   handleFriendHash();
+  readInv();
   initNet(data.room);
 }
 const hot=window.claude&&window.claude.hot;
@@ -4033,7 +4158,7 @@ if(hot&&typeof hot.ready==='function')hot.ready(start);
 else start((hot&&hot.data)||{});
 
 // ganchos para pruebas
-window.__G={Hist,histEntry,chartHTML,catAvgHTML,cardTargets,isFrozen,MODOS,RULETA,CARTAS,ruleOf,maxRolls,optsOf,actCard,cardOk,tapaTargets,blkOf,dieFor,botCard,modeInit,potentials,actRoll,actScore,spinRuleta,anotOptions,AVATARS,fiesta,bestPick,drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
+window.__G={qrMatrix,qrSVG,roomLink,readInv,Hist,histEntry,chartHTML,catAvgHTML,cardTargets,isFrozen,MODOS,RULETA,CARTAS,ruleOf,maxRolls,optsOf,actCard,cardOk,tapaTargets,blkOf,dieFor,botCard,modeInit,potentials,actRoll,actScore,spinRuleta,anotOptions,AVATARS,fiesta,bestPick,drawResult,tourTable,tourDone,botRunner,MEDALS,loadMedals,Voice,canUndo,Stats,statEntry,Look,fidFromId,FID_RE,CUBE_END,REACTS,showReaction,sendReact,canReact,repeatedIn,pointsOf,partsOf,standing,sheetHTML,catComplete,winnersNow,seriesTotals,alertTurn,botPlan,botIs,Sound,loadLocal:(g)=>{ui.mode='local';G=null;setGame(g)},MAX_PLAYERS,potentials,isEsc,isFull,isPoker,isGenerala,comboName,actRoll,actScore,actRemove,newGameDoc,merge,total,filled,CATS,
   state:()=>({G,me:{pid:me.pid,name:me.name},screen:ui.screen,mode:ui.mode,selected:ui.selected,spectator:ui.spectator,net:{status:Net.status,code:Net.code,canWrite:Net.canWrite,players:Net.players,cuts:Net.cuts,reacts:Net.reacts},
     friends:{fid:Fr.fid,list:Fr.friends.map(f=>({id:f.id,name:f.name})),hellos:Fr.hellos.slice(),invited:Object.assign({},Fr.invited),
       notices:Fr.notices.map(n=>({kind:n.kind,from:n.from,name:n.name,room:n.room||null})),inbox:Object.keys(Net.inbox)}})};
